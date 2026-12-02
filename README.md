@@ -32,7 +32,7 @@ shared/
   renderers/sort.{js,css}      Renderer panggung untuk pelajaran pengurutan
   renderers/oop.{js,css}       Renderer panggung untuk class, objek, dan inheritance
   renderers/net.{js,css}       Renderer panggung untuk arsitektur, jaringan, dan grafik keputusan
-  renderers/db.{js,css}        Renderer untuk basis data: tabel, halaman disk, B+ tree, panel SQL dan hasil
+  renderers/db.{js,css}        Renderer untuk basis data: tabel, halaman disk, B+ tree, percakapan program ↔ server, panel kode dan hasil
 algoritma-pemrograman/
   index.html                   Aplikasi kursus
   course.js                    Kerangka modul & pelajaran (dari Course Outline)
@@ -40,9 +40,11 @@ algoritma-pemrograman/
 teknologi-basis-data/          COMP6799001 Database Technology (renderer db; angka diukur di PostgreSQL 16)
   lessons/*.js                 Physical Design: indeks-workload, clustered-index, indeks-komposit-tuning
                                SQL: query-himpunan, nested-query, agregasi-group-by, null-constraint-trigger
+                               Pemrograman Basis Data: embedded-sql-cursor, dynamic-sql-jdbc, stored-procedure
 pemrograman-berorientasi-objek/ COMP6820001 Object Oriented Programming (Java)
   lessons/*.js                 Polymorphism: overriding, overloading, polimorfisme-shape
                                Interface & Abstract Class: abstract-class, interface, interface-vs-abstract
+                               Generic: generic-class, generic-method
 analisis-perancangan-si/       ISYS6979064 Information Systems Analysis and Design (studi kasus MartKita)
   course.js                    13 modul, 36 pelajaran
   lessons/*.js                 System Architecture: evolusi-arsitektur, client-server, online-batch, topologi-jaringan

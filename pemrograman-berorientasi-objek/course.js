@@ -1,5 +1,5 @@
 // Kerangka kursus: COMP6820001 Object Oriented Programming (BINUS)
-// Disusun dari slide Sesi 8 (Polymorphism) dan Sesi 9 (Interface and Abstract Class).
+// Disusun dari slide Sesi 8 (Polymorphism), Sesi 9 (Interface and Abstract Class), dan Sesi 10 (Generic).
 // Pelajaran dengan `ready: true` sudah tersedia. Modul lain dapat ditambahkan dari course outline.
 window.COURSE = {
   slug: "pemrograman-berorientasi-objek",
@@ -32,6 +32,13 @@ window.COURSE = {
         { slug: "abstract-class", title: "Abstract Class & Abstract Method", goal: "Class yang tidak boleh dibuat objeknya, dan method yang wajib diisi anaknya.", sessions: "Sesi 9", ready: true },
         { slug: "interface", title: "Interface", goal: "Kontrak perilaku: implements, konstanta, dan banyak interface sekaligus.", sessions: "Sesi 9", ready: true },
         { slug: "interface-vs-abstract", title: "Interface vs Abstract Class", goal: "Kasus kasir kampus: kapan memakai extends, kapan implements.", sessions: "Sesi 9", ready: true }
+      ]
+    },
+    {
+      id: "10", title: "Generic", lo: ["LO 2", "LO 4"],
+      lessons: [
+        { slug: "generic-class", title: "Generic Class & Type Safety", goal: "Kesalahan tipe ketahuan saat kompilasi, bukan saat program crash: ArrayList<String> dan GenericStack<E>.", sessions: "Sesi 10", ready: true },
+        { slug: "generic-method", title: "Generic Method & Bounded Type", goal: "Satu method untuk array tipe apa pun, dan <E extends Comparable<E>> agar isinya bisa dibandingkan.", sessions: "Sesi 10", ready: true }
       ]
     }
   ]

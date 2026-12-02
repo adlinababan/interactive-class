@@ -102,3 +102,33 @@
   .db-pages { width: 240px; }
   .db-tbl { font-size: 11px; }
 }
+
+/* percakapan program ↔ server */
+.db-wire-ends { display: flex; justify-content: space-between; gap: 40px; margin: 0 0 6px; }
+.db-wire-ends span { font: 800 11px var(--mono); color: #fff; background: #4f46e5; padding: 4px 10px; border-radius: 8px; }
+.db-wire-ends span:last-child { background: #0f766e; }
+.db-wire { display: flex; flex-direction: column; gap: 5px; width: 360px; max-width: 100%; padding: 2px 8px 6px; position: relative;
+  background: linear-gradient(90deg, #c7c4f3 0 2px, transparent 2px calc(100% - 2px), #99e2d6 calc(100% - 2px)); }
+.db-msg { position: relative; display: flex; padding: 0 10px 7px; font: 700 11.5px/1.3 var(--mono); color: #312e81; }
+.db-msg span { background: #fff; padding: 1px 6px; border-radius: 6px; position: relative; z-index: 1; max-width: 92%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.db-msg::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 3px; height: 2px; background: #6366f1; border-radius: 2px; }
+.db-msg::before { content: ""; position: absolute; bottom: -1px; border: 5px solid transparent; }
+.db-msg.r { justify-content: flex-start; }
+.db-msg.r::before { right: 0; border-left: 7px solid #6366f1; }
+.db-msg.l { justify-content: flex-end; color: #0f766e; }
+.db-msg.l::after { background: #14b8a6; }
+.db-msg.l::before { left: 0; border-right: 7px solid #14b8a6; }
+.db-msg.rt { justify-content: center; color: #3730a3; }
+.db-msg.rt::after { background: linear-gradient(90deg, #14b8a6, #6366f1); }
+.db-msg.rt::before { right: 0; border-left: 7px solid #6366f1; }
+.db-msg.err { color: #be123c; } .db-msg.err::after { background: #fb7185; }
+.db-msg.err.l::before { border-right-color: #fb7185; } .db-msg.err.r::before { border-left-color: #fb7185; }
+.db-msg.ok span { color: #047857; }
+.db-wire.compact { gap: 0; }
+.db-wire.compact .db-msg { font-size: 10px; padding-bottom: 4px; }
+
+/* isi String */
+.db-strbox { display: block; max-width: 460px; padding: 8px 10px; border-radius: 10px; background: #0f0d26; color: #fde68a; font: 600 12px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.db-strbox mark { background: rgba(99, 102, 241, .35); color: #e0e7ff; border-radius: 4px; padding: 0 2px; }
+.db-strbox mark.err { background: rgba(244, 63, 94, .4); color: #ffe4e6; }
+.db-strbox mark.ok { background: rgba(16, 185, 129, .35); color: #d1fae5; }

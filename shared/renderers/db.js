@@ -8,7 +8,10 @@
  *     { id, type: "bars",  title, cap, unit, items: [{ label, value, tone }] }
  *     { id, type: "badge", title, value, unit, tone }
  *     { id, type: "flow",  text }   panah kecil penghubung ("→ WHERE")
+ *     { id, type: "wire",  title, cap, left, right, msgs: [{ dir: "r"|"l"|"rt", text, tone }] }   rt = pergi-pulang   percakapan program ↔ server
+ *     { id, type: "str",   title, cap, parts: [{ t, tone }] }   isi sebuah String (bagian dari input pengguna diberi tone)
  *   sql: versi kode (kunci lesson.code), line: id baris atau [id, ...]
+ *   lesson.codeLang: { versi: "java"|"c" } untuk kode bahasa induk (default "sql")
  *   result: { cols, rows, state } | null     tabel hasil di panel kanan bawah
  *   out: ["baris"] teks di panel hasil (awalan "!" = error, "#" = rencana eksekusi)
  *   note, tone, metrics
@@ -18,7 +21,8 @@
   const { h, esc } = Kelas.util;
   let st = null;
 
-  const KW = /\b(SELECT|DISTINCT|FROM|WHERE|GROUP|BY|HAVING|ORDER|ASC|DESC|AND|OR|NOT|IN|EXISTS|UNIQUE|ANY|ALL|UNION|INTERSECT|EXCEPT|AS|ON|JOIN|LEFT|RIGHT|OUTER|INNER|IS|NULL|BETWEEN|LIKE|CREATE|INDEX|TABLE|VIEW|TRIGGER|ASSERTION|INSERT|INTO|VALUES|UPDATE|SET|DELETE|DROP|ALTER|ADD|PRIMARY|KEY|FOREIGN|REFERENCES|CONSTRAINT|CHECK|DEFAULT|AFTER|BEFORE|INSTEAD|OF|FOR|EACH|ROW|BEGIN|END|IF|THEN|ELSE|RETURN|RAISERROR|ROLLBACK|TRANSACTION|DECLARE|EXPLAIN|ANALYZE|CLUSTER|USING|INCLUDE|CASE|WHEN|TRUE|FALSE|UNKNOWN|INTEGER|INT|REAL|CHAR|VARCHAR|DATE|NUMERIC|PRINT)\b/g;
+  const SQLW = "SELECT|DISTINCT|FROM|WHERE|GROUP|BY|HAVING|ORDER|ASC|DESC|AND|OR|NOT|IN|EXISTS|UNIQUE|ANY|ALL|UNION|INTERSECT|EXCEPT|AS|ON|JOIN|LEFT|RIGHT|OUTER|INNER|IS|NULL|BETWEEN|LIKE|CREATE|INDEX|TABLE|VIEW|TRIGGER|ASSERTION|INSERT|INTO|VALUES|UPDATE|SET|DELETE|DROP|ALTER|ADD|PRIMARY|KEY|FOREIGN|REFERENCES|CONSTRAINT|CHECK|DEFAULT|AFTER|BEFORE|INSTEAD|OF|FOR|EACH|ROW|BEGIN|END|IF|THEN|ELSE|ELSEIF|ELSIF|RETURN|RETURNS|RAISERROR|ROLLBACK|TRANSACTION|DECLARE|EXPLAIN|ANALYZE|CLUSTER|USING|INCLUDE|CASE|WHEN|TRUE|FALSE|UNKNOWN|INTEGER|INT|REAL|CHAR|VARCHAR|DATE|NUMERIC|PRINT|PROCEDURE|FUNCTION|CALL|LOOP|WHILE|DO|REPEAT|UNTIL|CURSOR|OPEN|FETCH|CLOSE|NEXT|PRIOR|FIRST|LAST|ABSOLUTE|RELATIVE|SCROLL|EXEC|SQL|SECTION|CONNECT|DISCONNECT|AUTHORIZATION|TO|INOUT|OUT|PREPARE|EXECUTE|IMMEDIATE|LANGUAGE";
+  const KW = new RegExp("\\b(" + SQLW + ")\\b", "g");
   const FN = /\b(COUNT|SUM|AVG|MIN|MAX|COALESCE)\b/g;
   function highlight(line) {
     const m = line.match(/^(.*?)(--.*)?$/);
@@ -26,6 +30,36 @@
     let s = parts.map((p, i) => (i % 2 ? '<span class="st">' + esc(p) + "</span>"
       : esc(p).replace(FN, '<span class="nb">$1</span>').replace(KW, '<span class="kw">$1</span>').replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="num">$1</span>'))).join("");
     if (m[2]) s += '<span class="cm">' + esc(m[2]) + "</span>";
+    return s;
+  }
+
+  // Bahasa induk (Java / C) dengan SQL di dalamnya: kata SQL ditulis kapital, kata Java/C huruf kecil.
+  const SQLSET = new Set(SQLW.split("|").concat(["COUNT", "SUM", "AVG", "MIN", "MAX"]));
+  const HKW = new Set("int char void while if else for return break new try catch finally throws throw import public private static class final double float boolean true false null do".split(" "));
+  const HTY = new Set("String Connection Statement PreparedStatement CallableStatement ResultSet DriverManager SQLException System Class Integer SQLCODE SQLSTATE printf".split(" "));
+  function hostCode(p) {
+    let out = "", last = 0;
+    p.replace(/:[A-Za-z_]\w*|[A-Za-z_]\w*|\d+(?:\.\d+)?/g, (w, i) => {
+      out += esc(p.slice(last, i));
+      last = i + w.length;
+      const cls = w[0] === ":" ? "nb" : /^\d/.test(w) ? "num" : SQLSET.has(w) || HKW.has(w) ? "kw" : HTY.has(w) ? "nb" : "";
+      out += cls ? '<span class="' + cls + '">' + esc(w) + "</span>" : esc(w);
+      return w;
+    });
+    return out + esc(p.slice(last));
+  }
+  function highlightHost(line) {
+    let s = "", i = 0;
+    while (i < line.length) {
+      const q = line.indexOf('"', i), c = line.indexOf("//", i);
+      if (c >= 0 && (q < 0 || c < q)) { s += hostCode(line.slice(i, c)) + '<span class="cm">' + esc(line.slice(c)) + "</span>"; return s; }
+      if (q < 0) { s += hostCode(line.slice(i)); return s; }
+      s += hostCode(line.slice(i, q));
+      let e = q + 1;
+      while (e < line.length && line[e] !== '"') e += line[e] === "\\" ? 2 : 1;
+      s += '<span class="st">' + esc(line.slice(q, e + 1)) + "</span>";
+      i = e + 1;
+    }
     return s;
   }
 
@@ -262,6 +296,42 @@
     flow(e, it) {
       e.el.className = "db-item db-flow " + (it.tone || "");
       e.el.innerHTML = "<span>" + esc(it.text || "→") + "</span>";
+    },
+
+    wire(e, it, instant, sounds) {
+      head(e, it);
+      if (!e.ends) {
+        e.ends = h("div", { class: "db-wire-ends" });
+        e.list = h("div", { class: "db-wire" });
+        e.el.append(e.ends, e.list);
+        e.msgs = [];
+      }
+      e.ends.innerHTML = "<span>" + esc(it.left || "Program") + "</span><span>" + esc(it.right || "Server DB") + "</span>";
+      const msgs = it.msgs || [];
+      e.list.classList.toggle("compact", msgs.length > 9);
+      let fresh = 0;
+      msgs.forEach((m, i) => {
+        const key = m.dir + "|" + m.text + "|" + (m.tone || "");
+        let r = e.msgs[i];
+        if (!r || r.key !== key) {
+          const el = h("div", { class: "db-msg " + (m.dir === "l" ? "l" : m.dir === "rt" ? "rt" : "r") + (m.tone ? " " + m.tone : "") }, h("span", null, m.text));
+          if (r) r.el.replaceWith(el); else e.list.append(el);
+          r = e.msgs[i] = { key, el };
+          if (!instant && !e.fresh) {
+            const d = 140 * fresh++;
+            el.animate([{ opacity: 0, transform: "translateX(" + (m.dir === "l" ? 14 : -14) + "px)" }, { opacity: 1, transform: "none" }], { duration: 380, delay: d, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+            if (fresh <= 6) sounds.push([m.tone === "err" ? "err" : m.dir === "l" ? "res" : "req", { delay: d / 1000 + 0.05 }]);
+          }
+        }
+      });
+      while (e.msgs.length > msgs.length) e.msgs.pop().el.remove();
+    },
+
+    str(e, it) {
+      head(e, it);
+      if (!e.box) { e.box = h("code", { class: "db-strbox" }); e.el.append(e.box); }
+      const html = (it.parts || []).map((p) => (p.tone ? '<mark class="' + esc(p.tone) + '">' + esc(p.t) + "</mark>" : esc(p.t))).join("");
+      if (e.box._h !== html) { e.box.innerHTML = html; e.box._h = html; }
     }
   };
 
@@ -301,8 +371,11 @@
     if (st.code !== ver) {
       st.code = ver;
       st.codeEl.innerHTML = "";
+      const lang = (st.lesson.codeLang || {})[ver] || st.lesson.lang || "sql";
+      const hl = lang === "sql" ? highlight : highlightHost;
+      st.codeEl.setAttribute("aria-label", lang === "java" ? "Kode Java" : lang === "c" ? "Kode C dengan embedded SQL" : "Kode SQL");
       versions[ver].forEach(([id, text], i) => {
-        st.codeEl.append(h("div", { class: "ln" + (id && id.startsWith("+") ? " new" : ""), "data-id": (id || "").replace(/^\+/, ""), html: "<i>" + (i + 1) + "</i><span>" + (text ? highlight(text) : "&nbsp;") + "</span>" }));
+        st.codeEl.append(h("div", { class: "ln" + (id && id.startsWith("+") ? " new" : ""), "data-id": (id || "").replace(/^\+/, ""), html: "<i>" + (i + 1) + "</i><span>" + (text ? hl(text) : "&nbsp;") + "</span>" }));
       });
     }
     const on = new Set([].concat(f.line || []).map(String));

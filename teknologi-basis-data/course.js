@@ -1,5 +1,5 @@
 // Kerangka kursus: COMP6799001 Database Technology (BINUS)
-// Disusun dari slide "Physical Database Design and Tuning" dan "SQL: Queries, Programming and Triggers".
+// Disusun dari slide "Physical Database Design and Tuning" dan "SQL: Queries, Programming and Triggers" (1 & 2).
 // Angka halaman disk diukur langsung di PostgreSQL 16; semua query dijalankan pada data contoh buku acuan.
 window.COURSE = {
   slug: "teknologi-basis-data",
@@ -31,6 +31,14 @@ window.COURSE = {
         { slug: "nested-query", title: "Nested Query", goal: "Query di dalam query: IN, NOT IN, EXISTS, ANY, dan ALL.", sessions: "Sesi 9", ready: true },
         { slug: "agregasi-group-by", title: "Agregasi, GROUP BY & HAVING", goal: "Ikuti baris disaring, dikelompokkan, kelompok dibuang, lalu dihitung.", sessions: "Sesi 9", ready: true },
         { slug: "null-constraint-trigger", title: "NULL, Constraint & Trigger", goal: "Logika tiga nilai, aturan yang menolak data salah, dan prosedur yang berjalan otomatis.", sessions: "Sesi 9", ready: true }
+      ]
+    },
+    {
+      id: "10", title: "SQL: Pemrograman Basis Data", lo: ["LO 2", "LO 3"],
+      lessons: [
+        { slug: "embedded-sql-cursor", title: "Embedded SQL & Cursor", goal: "SQL di dalam program C, SQLCODE, dan cursor yang memindahkan hasil query satu baris setiap kali.", sessions: "Sesi 10", ready: true },
+        { slug: "dynamic-sql-jdbc", title: "Dynamic SQL & JDBC", goal: "Query yang disusun saat runtime, bahaya SQL injection, dan PreparedStatement dengan tanda ?.", sessions: "Sesi 10", ready: true },
+        { slug: "stored-procedure", title: "Stored Procedure & Function", goal: "Program yang disimpan di server: 11 perjalanan menjadi 1, parameter IN/OUT, IF dan perulangan.", sessions: "Sesi 10", ready: true }
       ]
     }
   ]

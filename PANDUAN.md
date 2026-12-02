@@ -91,10 +91,12 @@ Dipakai kursus Teknologi Basis Data. Panggungnya datar (bukan isometrik) agar ta
 | `tree` | B+ tree: `levels` berisi simpul `{ id, keys, parent }`, `path` (jalur yang menyala berurutan), `hit` |
 | `bars` | Grafik batang mendatar: `items: [{ label, value, tone: ok/warn/bad }]`, `unit`, `max` |
 | `badge`, `flow` | Angka besar, dan panah/teks penghubung kecil |
+| `wire` | Percakapan program ↔ server: `left`, `right`, `msgs: [{ dir: "r" \| "l" \| "rt", text, tone }]` (`rt` = satu perjalanan pergi-pulang). Pesan baru masuk bergiliran dengan bunyi kirim/terima |
+| `str` | Isi sebuah String: `parts: [{ t, tone }]`; bagian bertone (`hl`, `err`, `ok`) diberi warna, misalnya ketikan pengguna di dalam query |
 
-Bagian bawah: panel SQL (`sql` = versi kode, `line` = id atau daftar id baris) dan panel HASIL (`result: { cols, rows, state }` dan/atau `out`, dengan awalan `!` untuk error dan `#` untuk baris rencana EXPLAIN). Frame disusun dengan `DBStory(keadaanAwal, metricsOf)`.
+Bagian bawah: panel SQL (`sql` = versi kode, `line` = id atau daftar id baris) dan panel HASIL (`result: { cols, rows, state }` dan/atau `out`, dengan awalan `!` untuk error dan `#` untuk baris rencana EXPLAIN). Frame disusun dengan `DBStory(keadaanAwal, metricsOf)`. Untuk kode bahasa induk, isi `lesson.codeLang = { versi: "java" | "c" }`: kata SQL (huruf kapital), kata Java/C, string, komentar `//`, dan variabel bersama `:nama` diwarnai.
 
-Angka halaman di modul 08 diambil dari `EXPLAIN (ANALYZE, BUFFERS)` PostgreSQL 16 pada tabel Emp 100.000 baris (830 halaman, urutan fisik acak). Semua query modul 09 dijalankan pada data Sailors/Boats/Reserves buku Ramakrishnan & Gehrke.
+Angka halaman di modul 08 diambil dari `EXPLAIN (ANALYZE, BUFFERS)` PostgreSQL 16 pada tabel Emp 100.000 baris (830 halaman, urutan fisik acak). Semua query modul 09 dijalankan pada data Sailors/Boats/Reserves buku Ramakrishnan & Gehrke. Modul 10 (pemrograman basis data): cursor, query dinamis, dan SQL injection dijalankan di PostgreSQL 16; kode JDBC dijalankan dengan driver uji yang meneruskan query ke psql (PreparedStatement memakai PREPARE/EXECUTE); stored procedure SQL/PSM diuji lewat padanan PL/pgSQL.
 
 Callout tipe `ANALOGI` (☕) tersedia untuk perumpamaan sehari-hari, di samping `IDE KUNCI` dan `PERLU DIKETAHUI`.
 
