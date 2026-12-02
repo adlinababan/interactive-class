@@ -1,6 +1,6 @@
 /* Pelajaran: Embedded SQL & Cursor (Modul 10 · Sesi 10 · LO 2, LO 3)
  * Mengikuti slide "Approaches to Database Programming", "Impedance Mismatch", "Typical Sequence of Interaction",
- * "Retrieving Single Tuples with Embedded SQL", "SQLCODE and SQLSTATE", "Retrieving Multiple Tuples ... Using Cursors".
+ * "Retrieving Single Tuples with Embedded SQL", "SQLCODE and SQLSTATE", "Retrieving Multiple Tuples ... Using Cursors" (termasuk FOR UPDATE OF).
  * Kode ditulis dalam C dengan embedded SQL (gaya buku Elmasri & Navathe). Data: Sailors (R&G).
  * Hasil query, FETCH maju/mundur, dan kondisi "no data" dicocokkan dengan PostgreSQL 16.
  */
@@ -62,6 +62,19 @@
       ["+fl", "EXEC SQL FETCH LAST       FROM C INTO :sname, :rating;"],
       ["+fp", "EXEC SQL FETCH PRIOR      FROM C INTO :sname, :rating;"],
       ["+fa", "EXEC SQL FETCH ABSOLUTE 1 FROM C INTO :sname, :rating;"],
+      ["cl", "EXEC SQL CLOSE C;"]],
+    upd: [
+      ["d", "EXEC SQL DECLARE C CURSOR FOR"],
+      ["d", "    SELECT sname, rating FROM Sailors"],
+      ["d", "    WHERE  rating < 5 ORDER BY sid"],
+      ["+fu", "    FOR UPDATE OF rating;"],
+      ["op", "EXEC SQL OPEN C;"],
+      ["f1", "EXEC SQL FETCH FROM C INTO :sname, :rating;"],
+      ["wh", "while (SQLCODE == 0) {"],
+      ["+up", "    EXEC SQL UPDATE Sailors SET rating = rating + 2"],
+      ["+up", "             WHERE CURRENT OF C;"],
+      ["f2", "    EXEC SQL FETCH FROM C INTO :sname, :rating;"],
+      ["", "}"],
       ["cl", "EXEC SQL CLOSE C;"]]
   };
 
@@ -170,7 +183,33 @@
   });
   steps.push(S.take());
 
-  // 9 — RANGKUMAN
+  // 9 — cursor untuk UPDATE
+  S.s.sql = "upd";
+  S.s.out = [];
+  S.s.fetched = 0;
+  S.s.sqlcode = undefined;
+  const LOW = SAILORS.filter((r) => r[2] < 5).map((r) => r.slice());
+  const curU = (state, cap) => T("c", "Kursor C (FOR UPDATE)", ["#", "sname", "rating"], LOW.map((r, i) => [i + 1, r[1], r[2]]), { state, cap });
+  let WU = WC.concat([R("OPEN C"), Lm("3 baris siap", "ok")]);
+  S.s.items = [wire(WU), curU({ 0: "dim", 1: "dim", 2: "dim" }, "▸ posisi: sebelum baris 1")];
+  S.snap({ line: ["d", "fu", "op"], note: "FOR UPDATE OF rating: baris yang ditunjuk kursor boleh diubah", dur: 2300 });
+  LOW.forEach((r, i) => {
+    WU = WU.concat([R("FETCH C"), Lm(r[1] + ", " + r[2], "ok"), R("UPDATE … WHERE CURRENT OF C")]);
+    r[2] += 2;
+    const state = {}; for (let k = 0; k < 3; k++) state[k] = k < i ? "ok" : k === i ? "new" : "dim";
+    S.s.items = [wire(WU), curU(state, "▸ posisi: baris " + (i + 1))];
+    S.s.fetched = i + 1;
+    S.s.sqlcode = 0;
+    S.s.out.push("UPDATE 1 · " + r[1] + " " + (r[2] - 2) + " → " + r[2]);
+    S.snap({ line: i ? ["f2", "up"] : ["f1", "up"], note: r[1] + ": rating " + (r[2] - 2) + " → " + r[2] + " (baris yang sedang ditunjuk)", dur: i ? 1600 : 2300 });
+  });
+  WU = WU.concat([R("FETCH C"), Lm("tidak ada data", "err"), R("CLOSE C")]);
+  S.s.items = [wire(WU), curU({ 0: "ok", 1: "ok", 2: "ok" }, "▸ selesai: 3 baris diubah")];
+  S.s.sqlcode = 100;
+  S.snap({ line: ["wh", "cl"], note: "WHERE CURRENT OF C: tidak perlu menulis ulang syarat WHERE", tone: "done", dur: 2200 });
+  steps.push(S.take());
+
+  // 10 — RANGKUMAN
   Object.assign(S.s, JSON.parse(JSON.stringify(baseline)));
   S.snap({ line: ["cl", "dc"], note: "Embedded SQL + cursor: satu baris setiap FETCH", tone: "done", dur: 900 });
   steps.push(S.take());
@@ -181,7 +220,7 @@
     codeLang: { one: "c", none: "c", cursor: "c", scroll: "c" },
     title: "Embedded SQL & Cursor",
     subtitle: "Program C bertanya ke database, database menjawab dengan tabel. Lihat bagaimana jawaban itu masuk ke variabel program, satu baris setiap kali.",
-    minutes: 15,
+    minutes: 18,
     level: "Menengah",
     lo: "LO 2, LO 3",
     learn: [
@@ -189,7 +228,8 @@
       { text: "Embedded SQL: EXEC SQL dan variabel bersama `:nama`", at: 1 },
       { text: "SQLCODE 0 dan 100, SQLSTATE '02000'", at: 3 },
       { text: "Cursor: DECLARE, OPEN, FETCH, CLOSE", at: 4 },
-      { text: "Scroll cursor: LAST, PRIOR, ABSOLUTE", at: 7 }
+      { text: "Scroll cursor: LAST, PRIOR, ABSOLUTE", at: 7 },
+      { text: "Mengubah data lewat cursor: FOR UPDATE OF & WHERE CURRENT OF", at: 8 }
     ],
     metrics: [
       { key: "trips", label: "Perintah ke server", icon: "→" },
@@ -277,9 +317,17 @@
           "FETCH biasa hanya maju (`NEXT`). Dengan `SCROLL CURSOR`, kita boleh menyebut arah: `FIRST`, `LAST`, `PRIOR`, `ABSOLUTE i`, atau `RELATIVE i`.",
           "`FETCH LAST` → Horatio (baris 3), `FETCH PRIOR` → Zorba (baris 2), `FETCH ABSOLUTE 1` → Rusty (baris 1)."
         ],
-        callout: { type: "PERLU DIKETAHUI", text: "Jika program akan mengubah baris yang sedang ditunjuk, cursor dideklarasikan dengan `FOR UPDATE OF <kolom>`." },
         changed: [["+", "FETCH LAST, PRIOR, ABSOLUTE 1"]],
         frames: steps[7]
+      },
+      {
+        kind: "TEKNIK", short: "FOR UPDATE", title: "Mengubah baris lewat cursor",
+        text: [
+          "Contoh slide (program E2) menaikkan gaji karyawan satu per satu lewat cursor. Caranya: deklarasikan cursor dengan `FOR UPDATE OF <kolom>`, lalu ubah baris yang sedang ditunjuk dengan `UPDATE … WHERE CURRENT OF C`.",
+          "Di sini, pelaut dengan rating < 5 (Brutus, Art, Bob) masing-masing dinaikkan 2: 1 → 3, 3 → 5, 3 → 5. Program tidak perlu menulis ulang syarat pencarian; yang diubah selalu **baris tempat kursor berdiri**."
+        ],
+        changed: [["+", "FOR UPDATE OF rating"], ["~", "Rating Brutus 1 → 3, Art 3 → 5, Bob 3 → 5"]],
+        frames: steps[8]
       },
       {
         kind: "RANGKUMAN", short: "Rangkuman", title: "Rangkuman",
@@ -288,7 +336,7 @@
           "Impedance mismatch: SQL bekerja dengan tabel, bahasa pemrograman dengan nilai tunggal.",
           "`EXEC SQL` + variabel bersama berawalan `:`.",
           "SQLCODE 0 = berhasil, 100 = tidak ada data, negatif = error.",
-          "Cursor: DECLARE → OPEN → FETCH berulang → CLOSE.",
+          "Cursor: DECLARE → OPEN → FETCH berulang → CLOSE; FOR UPDATE OF + WHERE CURRENT OF untuk mengubah baris.",
           "Urutan interaksi: buka koneksi → kirim perintah → tutup koneksi."
         ],
         quiz: [
@@ -297,7 +345,7 @@
           { q: "Kenapa variabel C ditulis `:sname` di dalam perintah SQL?", options: ["Agar menjadi komentar", "Menandai shared variable milik program", "Menandai kolom tabel", "Agar nilainya NULL"], answer: 1, why: "Titik dua membedakan variabel program dari nama kolom atau tabel." }
         ],
         changed: [],
-        frames: steps[8]
+        frames: steps[9]
       }
     ],
     next: "Pelajaran berikutnya: **Dynamic SQL & JDBC**, yaitu query yang baru disusun saat program berjalan, dan bahaya SQL injection."

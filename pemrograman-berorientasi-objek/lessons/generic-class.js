@@ -303,6 +303,7 @@
           "Class yang **sama** dipakai untuk angka: `GenericStack<Integer> stack2`. Ini keuntungan **code reuse**: ditulis sekali, dipakai untuk tipe apa pun.",
           "`stack2.push(1)`: angka `int` 1 otomatis dibungkus menjadi objek `Integer` (**autoboxing**). `stack2.pop() + 10` langsung menghasilkan `13`, tanpa casting."
         ],
+        callout: { type: "PERLU DIKETAHUI", text: "Interface juga bisa generic, cara menulisnya sama: `interface Nama<E> { … }`. Contoh yang sudah sering dipakai: `List<E>` dan `Comparable<T>` (dibahas di pelajaran berikutnya)." },
         changed: [["+", "Objek GenericStack<Integer>"], ["~", "Objek 1 → 2"], ["+", "Output: 13"]],
         frames: steps[5]
       },

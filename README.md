@@ -40,7 +40,7 @@ algoritma-pemrograman/
 teknologi-basis-data/          COMP6799001 Database Technology (renderer db; angka diukur di PostgreSQL 16)
   lessons/*.js                 Physical Design: indeks-workload, clustered-index, indeks-komposit-tuning
                                SQL: query-himpunan, nested-query, agregasi-group-by, null-constraint-trigger
-                               Pemrograman Basis Data: embedded-sql-cursor, dynamic-sql-jdbc, stored-procedure
+                               Pemrograman Basis Data: embedded-sql-cursor, dynamic-sql-jdbc, sqlj-sql-cli, stored-procedure
 pemrograman-berorientasi-objek/ COMP6820001 Object Oriented Programming (Java)
   lessons/*.js                 Polymorphism: overriding, overloading, polimorfisme-shape
                                Interface & Abstract Class: abstract-class, interface, interface-vs-abstract

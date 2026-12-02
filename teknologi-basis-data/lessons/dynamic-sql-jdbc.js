@@ -268,6 +268,6 @@
         frames: steps[7]
       }
     ],
-    next: "Pelajaran berikutnya: **Stored Procedure & Function**, yaitu memindahkan logika ke server agar 11 perjalanan cukup menjadi 1."
+    next: "Pelajaran berikutnya: **Dynamic SQL di C, SQLJ & SQL/CLI**, yaitu cara lain dari slide untuk memanggil SQL dari program."
   });
 })();

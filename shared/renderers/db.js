@@ -35,8 +35,8 @@
 
   // Bahasa induk (Java / C) dengan SQL di dalamnya: kata SQL ditulis kapital, kata Java/C huruf kecil.
   const SQLSET = new Set(SQLW.split("|").concat(["COUNT", "SUM", "AVG", "MIN", "MAX"]));
-  const HKW = new Set("int char void while if else for return break new try catch finally throws throw import public private static class final double float boolean true false null do".split(" "));
-  const HTY = new Set("String Connection Statement PreparedStatement CallableStatement ResultSet DriverManager SQLException System Class Integer SQLCODE SQLSTATE printf".split(" "));
+  const HKW = new Set("int char void while if else for return break new try catch finally throws throw import public private static class final double float boolean true false null do sql iterator varchar".split(" "));
+  const HTY = new Set("String Connection Statement PreparedStatement CallableStatement ResultSet DriverManager SQLException System Class Integer SQLCODE SQLSTATE printf prompt SQLHENV SQLHDBC SQLHSTMT SQLRETURN".split(" "));
   function hostCode(p) {
     let out = "", last = 0;
     p.replace(/:[A-Za-z_]\w*|[A-Za-z_]\w*|\d+(?:\.\d+)?/g, (w, i) => {

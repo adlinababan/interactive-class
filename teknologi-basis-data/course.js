@@ -36,8 +36,9 @@ window.COURSE = {
     {
       id: "10", title: "SQL: Pemrograman Basis Data", lo: ["LO 2", "LO 3"],
       lessons: [
-        { slug: "embedded-sql-cursor", title: "Embedded SQL & Cursor", goal: "SQL di dalam program C, SQLCODE, dan cursor yang memindahkan hasil query satu baris setiap kali.", sessions: "Sesi 10", ready: true },
+        { slug: "embedded-sql-cursor", title: "Embedded SQL & Cursor", goal: "SQL di dalam program C, SQLCODE, dan cursor (termasuk FOR UPDATE) yang memindahkan hasil query satu baris setiap kali.", sessions: "Sesi 10", ready: true },
         { slug: "dynamic-sql-jdbc", title: "Dynamic SQL & JDBC", goal: "Query yang disusun saat runtime, bahaya SQL injection, dan PreparedStatement dengan tanda ?.", sessions: "Sesi 10", ready: true },
+        { slug: "sqlj-sql-cli", title: "Dynamic SQL di C, SQLJ & SQL/CLI", goal: "PREPARE/EXECUTE di embedded C, iterator SQLJ, dan handle SQL/CLI.", sessions: "Sesi 10", ready: true },
         { slug: "stored-procedure", title: "Stored Procedure & Function", goal: "Program yang disimpan di server: 11 perjalanan menjadi 1, parameter IN/OUT, IF dan perulangan.", sessions: "Sesi 10", ready: true }
       ]
     }
