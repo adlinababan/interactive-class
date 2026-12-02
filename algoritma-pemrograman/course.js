@@ -54,8 +54,9 @@ window.COURSE = {
     {
       id: "05", title: "File & Penanganan Error", lo: ["LO 3"],
       lessons: [
-        { slug: "baca-tulis-file", title: "Membaca & Menulis File", goal: "Data yang tetap ada setelah program ditutup.", sessions: "Teori 10 · Lab 8" },
-        { slug: "exception", title: "Exception: try & except", goal: "Program yang tidak berhenti mendadak saat input salah.", sessions: "Teori 10–11 · Lab 8" },
+        { slug: "baca-tulis-file", title: "Membaca & Menulis File", goal: "Data yang tetap ada setelah program ditutup: read_text, splitlines, write_text.", sessions: "Teori 10 · Lab 8", ready: true },
+        { slug: "exception", title: "Exception: try & except", goal: "Program yang tidak berhenti mendadak saat membagi nol atau file tidak ada.", sessions: "Teori 10–11 · Lab 8", ready: true },
+        { slug: "menyimpan-data-json", title: "Menyimpan Data dengan JSON", goal: "Program yang mengingat penggunanya: json.dumps, json.loads, dan refactoring.", sessions: "Teori 10 · Lab 8", ready: true },
         { slug: "debugging", title: "Debugging", goal: "Syntax error, runtime error, logic error: cara melacak masing-masing.", sessions: "Teori 11" }
       ]
     },

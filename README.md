@@ -36,7 +36,8 @@ shared/
 algoritma-pemrograman/
   index.html                   Aplikasi kursus
   course.js                    Kerangka modul & pelajaran (dari Course Outline)
-  lessons/*.js                 Data pelajaran (bubble-sort, class-objek, atribut-objek, inheritance)
+  lessons/*.js                 Data pelajaran (bubble-sort, class-objek, atribut-objek, inheritance,
+                               baca-tulis-file, exception, menyimpan-data-json)
 teknologi-basis-data/          COMP6799001 Database Technology (renderer db; angka diukur di PostgreSQL 16)
   lessons/*.js                 Physical Design: indeks-workload, clustered-index, indeks-komposit-tuning
                                SQL: query-himpunan, nested-query, agregasi-group-by, null-constraint-trigger

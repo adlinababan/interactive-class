@@ -85,3 +85,8 @@
 /* pil panggilan method (mis. tambah(1, 2)) */
 .iso-pill.loose.call rect { fill: #fff; stroke: #a5b4fc; stroke-dasharray: none; }
 .iso-pill.loose.call text { fill: #3730a3; }
+
+/* nilai di memori (pelajaran file & exception) */
+.iso-pill.loose.val rect { fill: #fff; stroke: #10b981; stroke-dasharray: none; }
+.iso-pill.loose.val text { fill: #065f46; }
+.oop-lines .ol:empty { min-height: 1.45em; }

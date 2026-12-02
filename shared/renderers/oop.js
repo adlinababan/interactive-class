@@ -2,7 +2,7 @@
  *
  * Tata letak memakai koordinat (u, v): u = ke kanan di layar, v = ke bawah (ke depan).
  * Frame (keadaan panggung):
- *   classes: [{ id, title, u, v, theme, parent, members: [{ id, label, kind: "attr"|"method" }] }]
+ *   classes: [{ id, title, u, v, theme, parent, kind, members: [{ id, label, kind: "attr"|"method" }] }]   kind "block" = kotak tanpa awalan "class" (folder, blok try, fungsi)
  *   objects: [{ id, title, u, v, theme, attrs: [[nama, nilai], ...] }]
  *   vars:    [{ id, u, v, to }]            tag variabel di lantai + panah ke objek
  *   loose:   [{ id, text, u, v, z }]       variabel lepas (tanpa class)
@@ -20,8 +20,8 @@
   const W = (u, v) => [u + v, -u + v];          // (u, v) → koordinat dunia (x, y)
   const CLS = { w: 1.6, h: 0.7 }, OBJ = { w: 1.05, h: 0.75 }, STEP = 0.64;
 
-  const KW = /\b(class|def|for|in|if|elif|else|not|and|or|return|break|while|True|False|None|import|from|as|pass|self|super)\b/g;
-  const BI = /\b(print|len|range|isinstance)\b/g;
+  const KW = /\b(class|def|for|in|if|elif|else|not|and|or|return|break|continue|while|True|False|None|import|from|as|pass|self|super|try|except|finally|raise|with|is)\b/g;
+  const BI = /\b(print|len|range|isinstance|input|int|str|float|open)\b/g;
   function highlight(line) {
     const m = line.match(/^(.*?)(#[^"']*)?$/);
     const parts = m[1].split(/(f?"[^"]*"|'[^']*')/);
@@ -167,7 +167,7 @@
     e.base.theme((c.theme || "blue") + (abs ? " abs" : "") + (marks[id] === "miss" ? " miss" : "")).set({ x: x - CLS.w / 2, y: y - CLS.w / 2, z: 0, w: CLS.w, d: CLS.w, h: CLS.h, base: 0 });
     const mems = c.members || [];
     const zBase = CLS.h + 0.55, zHead = zBase + mems.length * STEP;
-    const headText = (c.kind === "interface" ? "interface " : c.kind === "abstract" ? "abstract class " : "class ") + (c.title || c.id);
+    const headText = (c.kind === "interface" ? "interface " : c.kind === "abstract" ? "abstract class " : c.kind === "block" ? "" : "class ") + (c.title || c.id);
     e.head.text(headText).cls("cls-head" + (abs ? " abs " + c.kind : "") + markCls(marks[id])).at(x, y, zHead);
     st.anchors[id] = [x, y, zHead];
     st.anchors[id + ".base"] = [x, y, CLS.h * 0.55];
