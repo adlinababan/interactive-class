@@ -57,7 +57,7 @@ window.COURSE = {
         { slug: "baca-tulis-file", title: "Membaca & Menulis File", goal: "Data yang tetap ada setelah program ditutup: read_text, splitlines, write_text.", sessions: "Teori 10 · Lab 8", ready: true },
         { slug: "exception", title: "Exception: try & except", goal: "Program yang tidak berhenti mendadak saat membagi nol atau file tidak ada.", sessions: "Teori 10–11 · Lab 8", ready: true },
         { slug: "menyimpan-data-json", title: "Menyimpan Data dengan JSON", goal: "Program yang mengingat penggunanya: json.dumps, json.loads, dan refactoring.", sessions: "Teori 10 · Lab 8", ready: true },
-        { slug: "debugging", title: "Debugging", goal: "Syntax error, runtime error, logic error: cara melacak masing-masing.", sessions: "Teori 11" }
+        { slug: "debugging", title: "Error Handling & Jenis-Jenis Error", goal: "Membaca traceback dan mengenali ValueError, ImportError, OSError, TypeError, NameError, IndexError.", sessions: "Teori 11", ready: true }
       ]
     },
     {
@@ -65,8 +65,9 @@ window.COURSE = {
       lessons: [
         { slug: "linear-binary-search", title: "Linear vs Binary Search", goal: "Mencari satu nama di antara seribu: 1.000 langkah atau 10?", sessions: "Lab 10" },
         { slug: "bubble-sort", title: "Bubble Sort", goal: "Mengurutkan dengan menukar tetangga, dan menghitung biayanya.", sessions: "Teori 12", ready: true },
-        { slug: "selection-insertion-sort", title: "Selection & Insertion Sort", goal: "Dua cara lain mengurutkan: siapa yang paling sedikit menukar?", sessions: "Teori 12" },
-        { slug: "merge-sort", title: "Merge Sort", goal: "Bagi dua, urutkan, gabungkan: kenapa jauh lebih cepat untuk data besar.", sessions: "Teori 12 · Lab 10" }
+        { slug: "selection-sort", title: "Selection Sort", goal: "Pilih yang terkecil, tukar sekali ke depan: paling banyak n − 1 pertukaran.", sessions: "Teori 12", ready: true },
+        { slug: "insertion-sort", title: "Insertion Sort", goal: "Sisipkan seperti kartu: geser yang lebih besar, sangat cepat untuk data hampir urut.", sessions: "Teori 12", ready: true },
+        { slug: "merge-sort", title: "Merge Sort", goal: "Bagi dua, urutkan, gabungkan: 8.702 perbandingan, bukan 499.500, untuk seribu data.", sessions: "Teori 12 · Lab 10", ready: true }
       ]
     },
     {

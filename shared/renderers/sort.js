@@ -1,7 +1,10 @@
 /* Renderer "sort" (isometrik) — untuk pelajaran pengurutan (bubble, selection, insertion, ...).
  * Data pelajaran: lesson.sort = { items: [{id, name, v}], code: { versi: [[id, teks], ...] }, newLines: { versi: [id...] }, listName, range: [min, max] }
- * Frame: { order:[id], vals:{id:v}, cmp:[a,b], result:"swap"|"keep", sortedFrom, note, tone,
- *          code, line, vars:{}, revised:[id], view:"growth"|"summary", growth:{...}, summary:{...} }
+ * Frame: { order:[id], vals:{id:v}, cmp:[a,b], result:"swap"|"keep"|"move", sortedFrom, note, tone,
+ *          code, line, vars:{}, revised:[id], view:"growth"|"summary", growth:{...}, summary:{...},
+ *          done:[indeks final], hl:{indeks: "violet"|"warm"|"ok"}, lift:{id: tinggi}, gaps:[batas indeks],
+ *          ptrs:[{ i, text }] }   (ptrs menggantikan penunjuk bawaan j / j+1)
+ * lesson.sort juga boleh berisi: indexLabels (label [0], [1], … menggantikan nama), maxGaps, top, cmpLabels
  */
 (function () {
   const { h, esc, fmt, rich } = Kelas.util;
@@ -20,7 +23,9 @@
   const py = (v) => (v === true ? "True" : v === false ? "False" : v);
   const lerp = (a, b, t) => a + (b - a) * t;
   // warna avatar per mahasiswa, agar mudah diikuti saat posisinya berpindah
-  const AVATAR = ["#6366f1", "#0ea5e9", "#a855f7", "#ec4899", "#14b8a6", "#f43f5e", "#8b5cf6", "#06b6d4"];
+  const AVATAR = ["#6366f1", "#0ea5e9", "#a855f7", "#ec4899", "#14b8a6", "#f43f5e", "#8b5cf6", "#06b6d4", "#f59e0b", "#22c55e", "#3b82f6"];
+  const GAP = 0.55;
+  const offOf = (gaps, i) => (gaps || []).reduce((a, g) => a + (g <= i ? GAP : 0), 0);
 
   let st = null;
 
@@ -56,6 +61,7 @@
       st.conn.hide();
       st.ptrA = Iso.pill(sc.layers.label, { cls: "ptr", text: "j" }).show(false);
       st.ptrB = Iso.pill(sc.layers.label, { cls: "ptr", text: "j+1" }).show(false);
+      st.ptrPool = [];
       st.note = Iso.pill(sc.layers.label, { cls: "note" }).show(false);
 
       const code = h("pre", { class: "sv-code", "aria-label": "Kode Python" });
@@ -67,7 +73,7 @@
       Object.assign(st, { root, sc, live, overlay, codeEl: code, varsEl: vars.lastChild, arrEl: arr.lastChild });
       if (lesson.initial && lesson.initial.order) renderCode(lesson.initial);
 
-      const L = n - 1, top = 4.9;
+      const L = n - 1 + (S.maxGaps || 0) * GAP, top = S.top || 4.9;
       sc.camera.fit([[-0.2, 1.2, -0.3], [-0.2, -0.2, top], [sx(L) + 1.2, sy(L) - 0.2, top], [sx(L) + 1.2, sy(L) + 1.2, -0.3],
         [1.2, 1.2, -1.6], [sx(L) + 1.2, sy(L) + 1.2, -1.6]], { pad: 22, minAspect: 1.5, instant: true });
     },
@@ -79,6 +85,7 @@
         st.root.classList.add("alt");
         st.overlay.hidden = false;
         if (f.view === "growth") renderGrowth(f); else renderSummary(f);
+        if (f.order) { renderScene(f, true); renderCode(f); }
         return;
       }
       st.sc.svg.classList.remove("dim");
@@ -95,12 +102,14 @@
   function renderScene(f, instant) {
     const n = f.order.length, vals = f.vals || {}, cmp = f.cmp || [], rev = f.revised || [];
     const sf = f.sortedFrom == null ? n : f.sortedFrom;
+    const done = f.done || [], hl = f.hl || {}, lifts = f.lift || {}, gaps = f.gaps || [];
+    const U = (i) => i + offOf(gaps, i);
     const tg = {};
     f.order.forEach((id, i) => {
       const v = vals[id] != null ? vals[id] : st.items[id].v;
-      const inCmp = cmp.includes(i), fin = i >= sf, isRev = rev.includes(id);
-      tg[id] = { u: i, lift: inCmp ? 0.32 : 0, h: st.hOf(v), v, i,
-        theme: inCmp ? (f.result === "swap" ? "warm-strong" : "warm") : fin ? "ok" : isRev ? "violet" : "slate", fin, isRev };
+      const inCmp = cmp.includes(i), fin = i >= sf || done.includes(i), isRev = rev.includes(id);
+      tg[id] = { u: U(i), lift: (lifts[id] || 0) + (inCmp ? 0.32 : 0), h: st.hOf(v), v, i,
+        theme: inCmp ? (f.result === "swap" ? "warm-strong" : "warm") : hl[i] ? hl[i] : fin ? "ok" : isRev ? "violet" : "slate", fin, isRev };
     });
 
     // warna & teks langsung; geometri lewat tween
@@ -111,9 +120,13 @@
       c.fin = t.fin;
       c.box.theme(t.theme);
       c.val.text(String(t.v)).cls("live dark" + (t.fin ? " okv" : ""));
-      c.name.text(st.items[id].name + (t.fin ? " ✓" : "") + (t.isRev ? " · revisi" : "")).cls("live name" + (t.fin ? " ok" : "") + (t.isRev ? " violet" : ""));
+      const label = st.S.indexLabels ? "[" + t.i + "]" : st.items[id].name;
+      c.name.text(label + (t.fin ? " ✓" : "") + (t.isRev ? " · revisi" : "")).cls("live name" + (t.fin ? " ok" : "") + (t.isRev ? " violet" : ""));
     });
-    st.pads.forEach((pad, i) => pad.theme(cmp.includes(i) ? "warm" : i >= sf ? "ok" : "board"));
+    st.pads.forEach((pad, i) => {
+      pad.theme(cmp.includes(i) ? "warm" : i >= sf || done.includes(i) ? "ok" : "board");
+      if (st.S.maxGaps) pad.set({ x: sx(U(i)) - 0.15, y: sy(U(i)) - 0.15, z: -0.28, w: 1.3, d: 1.3, h: 0.28, base: -0.28 });
+    });
 
     // kolom yang bergerak ke kanan saat ditukar akan "melompat" melewati pasangannya
     let hopper = null;
@@ -142,18 +155,32 @@
       }
     });
 
-    // penunjuk j / j+1 dan catatan
-    if (cmp.length) {
-      st.ptrA.at(sx(cmp[0]) + 1.15, sy(cmp[0]) + 1.15, -0.28, 44).show(true);
-      st.ptrB.at(sx(cmp[1]) + 1.15, sy(cmp[1]) + 1.15, -0.28, 44).show(true);
-    } else { st.ptrA.show(false); st.ptrB.show(false); }
+    // penunjuk j / j+1 (atau daftar ptrs) dan catatan
+    if (f.ptrs) {
+      st.ptrA.show(false); st.ptrB.show(false);
+      const byIdx = {};
+      f.ptrs.forEach((p) => (byIdx[p.i] = byIdx[p.i] ? byIdx[p.i] + " · " + p.text : p.text));
+      const keys = Object.keys(byIdx);
+      while (st.ptrPool.length < keys.length) st.ptrPool.push(Iso.pill(st.sc.layers.label, { cls: "ptr", text: "" }));
+      st.ptrPool.forEach((pill, k) => {
+        if (k >= keys.length) return pill.show(false);
+        const i = +keys[k];
+        pill.text(byIdx[i]).at(sx(U(i)) + 1.15, sy(U(i)) + 1.15, -0.28, 44).show(true);
+      });
+    } else {
+      st.ptrPool.forEach((pill) => pill.show(false));
+      if (cmp.length) {
+        st.ptrA.at(sx(U(cmp[0])) + 1.15, sy(U(cmp[0])) + 1.15, -0.28, 44).show(true);
+        st.ptrB.at(sx(U(cmp[1])) + 1.15, sy(U(cmp[1])) + 1.15, -0.28, 44).show(true);
+      } else { st.ptrA.show(false); st.ptrB.show(false); }
+    }
     if (f.note) {
       let x, top;
       if (cmp.length) {
         const A = tg[f.order[cmp[0]]], B = tg[f.order[cmp[1]]];
         x = (A.u + B.u) / 2; top = Math.max(A.h, B.h) + 0.32 + 1.75;
       } else {
-        x = (n - 1) / 2; top = Math.max(...f.order.map((id) => tg[id].h)) + 1.35;
+        x = (U(n - 1)) / 2; top = Math.max(...f.order.map((id) => tg[id].h + tg[id].lift)) + 1.35;
       }
       st.note.text(f.note).cls("note " + (f.tone || "")).at(sx(x) + 0.5, sy(x) + 0.5, top).show(true);
     } else st.note.show(false);

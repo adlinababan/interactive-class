@@ -61,6 +61,8 @@ sort: { items: [{ id: "a", name: "Ayu", v: 70 }], code: { basic: [["id-baris", "
 
 Field frame: `order` (urutan id), `vals` (nilai yang berubah), `cmp` (dua indeks yang dibandingkan), `result` (`"swap"`/`"keep"`), `sortedFrom` (indeks awal zona final), `note`, `tone` (`swap`/`keep`/`done`/`alert`), `code` (versi kode), `line` (id baris yang disorot), `vars`, `revised` (id yang disorot ungu), serta `view: "growth"` atau `view: "summary"` untuk tampilan grafik/ringkasan.
 
+Tambahan untuk algoritma selain bubble sort: `done` (indeks yang sudah final, untuk zona di kiri), `hl` (`{indeks: "violet"|"teal"|…}` mewarnai kolom tertentu, misalnya minimum sementara), `lift` (`{id: tinggi}` mengangkat kolom, misalnya key di Temp atau isi L/R saat merge), `gaps` (batas indeks yang diberi jarak, untuk bagian-bagian merge sort), `ptrs` (`[{ i, text }]` penunjuk bebas seperti `ind`, `min_index`, `key`, `L[i]`), dan `result: "move"` (bergeser tanpa lompatan). Di `lesson.sort`: `indexLabels: true` menampilkan `[0]`, `[1]`, … di bawah kolom, `maxGaps` dan `top` memperlebar/meninggikan kamera.
+
 ## Renderer "oop"
 
 Dipakai untuk pelajaran class dan objek. Tata letak memakai koordinat `(u, v)`: `u` ke kanan di layar, `v` ke depan (bawah). Isi frame:
