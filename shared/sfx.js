@@ -1,5 +1,5 @@
 /* Efek suara sintetis (Web Audio API), tanpa file audio.
- * Dipakai renderer "net" (modul System Architecture & Development Strategies).
+ * Dipakai renderer net, oop, db, dan sort.
  *   Sfx.play(nama, { delay, pitch })   ·   Sfx.enabled / Sfx.setEnabled(bool)
  * Nama: drop, link, req, res, data, file, err, ok, cut, sparkle, card, rise, fall, alert, done, tick
  * Browser hanya mengizinkan suara setelah interaksi pertama (klik/tombol). Sebelum itu, suara diabaikan.

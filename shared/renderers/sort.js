@@ -86,18 +86,45 @@
         st.overlay.hidden = false;
         if (f.view === "growth") renderGrowth(f); else renderSummary(f);
         if (f.order) { renderScene(f, true); renderCode(f); }
+        if (!opts.instant && window.Sfx && st.lastView !== f.view) Sfx.play("sparkle", { delay: 0.2 });
+        st.lastView = f.view;
         return;
       }
       st.sc.svg.classList.remove("dim");
       st.root.classList.remove("alt");
       st.overlay.hidden = true;
       st.view = null;
+      st.lastView = null;
       renderScene(f, opts.instant);
       renderCode(f);
     },
 
     unmount() { if (st) st.cancel(); st = null; }
   });
+
+  /* Efek suara (shared/sfx.js): bandingkan = tik, tukar/geser = kartu, angkat/turun, final = kilau. */
+  function playSounds(f, from, tg, cmp, moving, newlyFinal) {
+    if (!window.Sfx) return;
+    const [lo, hi] = st.S.range || [0, 100];
+    const pitchOf = (v) => Math.max(0, Math.min(1, (v - lo) / ((hi - lo) || 1)));
+    const ids = f.order;
+    const rose = ids.filter((id) => tg[id].lift - from[id].lift > 0.8);
+    const fell = ids.filter((id) => from[id].lift - tg[id].lift > 0.8);
+    if (cmp.length && f.result !== "swap") {
+      cmp.forEach((i, k) => Sfx.play("tick", { delay: k * 0.12, pitch: pitchOf(tg[ids[i]].v) }));
+    }
+    if (f.result === "swap" && moving) {
+      Sfx.play("card");
+      Sfx.play("drop", { delay: 0.62, pitch: 1.1 });
+    } else if (moving) {
+      Sfx.play("card", { delay: 0.05 });
+    }
+    if (rose.length) Sfx.play("rise", { pitch: 0.55 });
+    if (fell.length) Sfx.play("drop", { delay: moving ? 0.55 : 0.3, pitch: 0.7 + 0.6 * pitchOf(tg[fell[0]].v) });
+    if (newlyFinal.length) Sfx.play("sparkle", { delay: 0.7 });
+    if (f.tone === "done" && !newlyFinal.length && f.type !== "take") Sfx.play("done", { delay: 0.35 });
+    else if (f.tone === "alert") Sfx.play("alert", { delay: 0.2 });
+  }
 
   function renderScene(f, instant) {
     const n = f.order.length, vals = f.vals || {}, cmp = f.cmp || [], rev = f.revised || [];
@@ -134,6 +161,7 @@
     const from = {};
     f.order.forEach((id) => (from[id] = { ...st.cols[id].cur }));
     const moving = f.order.some((id) => Math.abs(from[id].u - tg[id].u) > 0.01);
+    if (!instant) playSounds(f, from, tg, cmp, moving, newlyFinal);
     st.cancel();
     if (f.result === "swap" || !cmp.length) st.conn.hide();
     st.cancel = Iso.tween(instant ? 0 : moving ? 720 : 380, (t) => {
