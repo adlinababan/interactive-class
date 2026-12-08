@@ -105,8 +105,13 @@ window.COURSE = {
     {
       id: "12", title: "Keamanan Sistem", lo: ["LO 4"],
       lessons: [
-        { slug: "risiko-keamanan", title: "Risiko & Kontrol Keamanan", goal: "Ancaman, kerentanan, dan lapisan pengamanan.", sessions: "Teori 23–24 · Bab 12" },
-        { slug: "backup-pemulihan", title: "Backup & Pemulihan Bencana", goal: "Strategi backup dan rencana pemulihan.", sessions: "Teori 23–24 · Bab 12" }
+        { slug: "konsep-keamanan", title: "Konsep Keamanan: Segitiga CIA", goal: "Confidentiality, integrity, availability, kebijakan, framework, dan dampak kebocoran.", sessions: "Teori 23–24 · Bab 13", ready: true },
+        { slug: "penyerang-serangan", title: "Penyerang & Jenis Serangan", goal: "Profil penyerang, malware, phishing, DoS, zero-day, APT, social engineering.", sessions: "Teori 23–24 · Bab 13", ready: true },
+        { slug: "risiko-keamanan", title: "Manajemen Risiko Keamanan", goal: "Identifikasi, nilai (dampak × kerentanan), kendalikan, pantau, respons insiden.", sessions: "Teori 23–24 · Bab 13", ready: true },
+        { slug: "lapisan-keamanan", title: "Lapisan Keamanan Sistem", goal: "Fisik, jaringan, aplikasi, data, dan pengguna.", sessions: "Teori 23–24 · Bab 13", ready: true },
+        { slug: "keamanan-organisasi", title: "Keamanan Prosedural & Organisasi", goal: "Kebijakan, RBAC, audit, SIEM, dan business continuity.", sessions: "Teori 23–24 · Bab 13", ready: true },
+        { slug: "backup-pemulihan", title: "Backup & Pemulihan", goal: "Full, differential, incremental, RAID, ransomware, dan disaster recovery.", sessions: "Teori 23–24 · Bab 13", ready: true },
+        { slug: "etika-budaya-keamanan", title: "Etika, Teknologi Baru & Budaya Keamanan", goal: "Kepatuhan data, pentest, privasi, cloud, IoT, blockchain, AI, dan budaya keamanan.", sessions: "Teori 23–24 · Bab 13", ready: true }
       ]
     },
     {

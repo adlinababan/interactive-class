@@ -48,9 +48,11 @@ pemrograman-berorientasi-objek/ COMP6820001 Object Oriented Programming (Java)
                                Interface & Abstract Class: abstract-class, interface, interface-vs-abstract
                                Generic: generic-class, generic-method
 analisis-perancangan-si/       ISYS6979064 Information Systems Analysis and Design (studi kasus MartKita)
-  course.js                    13 modul, 36 pelajaran
+  course.js                    13 modul, 41 pelajaran
   lessons/*.js                 System Architecture: evolusi-arsitektur, client-server, online-batch, topologi-jaringan
                                Development Strategies: make-or-buy, payback-roi-npv, memilih-vendor
+                               Keamanan Sistem: konsep-keamanan, penyerang-serangan, risiko-keamanan, lapisan-keamanan,
+                               keamanan-organisasi, backup-pemulihan, etika-budaya-keamanan
 ```
 
 ## Fitur pemutar
