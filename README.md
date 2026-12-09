@@ -43,6 +43,7 @@ teknologi-basis-data/          COMP6799001 Database Technology (renderer db; ang
   lessons/*.js                 Physical Design: indeks-workload, clustered-index, indeks-komposit-tuning
                                SQL: query-himpunan, nested-query, agregasi-group-by, null-constraint-trigger
                                Pemrograman Basis Data: embedded-sql-cursor, dynamic-sql-jdbc, sqlj-sql-cli, stored-procedure
+                               Transaction Management: transaksi-konkurensi, anomali-konkurensi, strict-2pl, log-recovery
 pemrograman-berorientasi-objek/ COMP6820001 Object Oriented Programming (Java)
   lessons/*.js                 Polymorphism: overriding, overloading, polimorfisme-shape
                                Interface & Abstract Class: abstract-class, interface, interface-vs-abstract

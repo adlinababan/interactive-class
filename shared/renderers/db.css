@@ -132,3 +132,23 @@
 .db-strbox mark { background: rgba(99, 102, 241, .35); color: #e0e7ff; border-radius: 4px; padding: 0 2px; }
 .db-strbox mark.err { background: rgba(244, 63, 94, .4); color: #ffe4e6; }
 .db-strbox mark.ok { background: rgba(16, 185, 129, .35); color: #d1fae5; }
+
+/* jadwal transaksi (sched) */
+.db-sched-wrap { overflow-x: auto; max-width: 100%; padding-bottom: 2px; position: relative; }
+.db-item.db-sched { max-width: 100%; }
+.db-schedgrid { display: grid; gap: 7px 6px; align-items: center; }
+.db-sched-lbl { font: 800 12px var(--mono); color: #fff; background: #4f46e5; padding: 5px 10px; border-radius: 8px; text-align: center; position: sticky; left: 0; z-index: 1; box-shadow: 6px 0 8px -4px #fff; }
+.db-sched-lbl.t1 { background: #db2777; } .db-sched-lbl.t2 { background: #0d9488; }
+.db-sched-cell { display: flex; align-items: center; justify-content: center; min-height: 30px; }
+.db-act { font: 700 11.5px/1.2 var(--mono); padding: 6px 7px; border-radius: 8px; white-space: nowrap; background: #eef2ff; color: #312e81; border: 1.5px solid #c7d2fe;
+  transition: opacity .3s, transform .3s, box-shadow .25s, background .25s; }
+.db-act.t1 { background: #fdf2f8; color: #9d174d; border-color: #fbcfe8; }
+.db-act.t2 { background: #f0fdfa; color: #115e59; border-color: #99f6e4; }
+.db-act.off { opacity: 0; transform: translateY(6px); }
+.db-act.ok { background: #dcfce7; color: #065f46; border-color: #86efac; }
+.db-act.err { background: #ffe4e8; color: #be123c; border-color: #fda4af; }
+.db-act.lock { background: #f8fafc; color: #334155; border: 1.5px dashed #94a3b8; }
+.db-act.wait { background: #fffbeb; color: #92400e; border: 1.5px dashed #f59e0b; }
+.db-act.dim { opacity: .35; }
+.db-act.cur { box-shadow: 0 0 0 3px #f59e0b; transform: translateY(-2px); }
+.db-sched-axis { font: 700 10.5px var(--mono); color: var(--muted); letter-spacing: .08em; padding-top: 2px; border-top: 1.5px dashed #e4e2fb; }

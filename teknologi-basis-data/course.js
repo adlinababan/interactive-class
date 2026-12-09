@@ -1,5 +1,6 @@
 // Kerangka kursus: COMP6799001 Database Technology (BINUS)
-// Disusun dari slide "Physical Database Design and Tuning" dan "SQL: Queries, Programming and Triggers" (1 & 2).
+// Disusun dari slide "Physical Database Design and Tuning", "SQL: Queries, Programming and Triggers" (1 & 2),
+// dan "Overview of Transaction Management" (Sesi 12).
 // Angka halaman disk diukur langsung di PostgreSQL 16; semua query dijalankan pada data contoh buku acuan.
 window.COURSE = {
   slug: "teknologi-basis-data",
@@ -40,6 +41,15 @@ window.COURSE = {
         { slug: "dynamic-sql-jdbc", title: "Dynamic SQL & JDBC", goal: "Query yang disusun saat runtime, bahaya SQL injection, dan PreparedStatement dengan tanda ?.", sessions: "Sesi 10", ready: true },
         { slug: "sqlj-sql-cli", title: "Dynamic SQL di C, SQLJ & SQL/CLI", goal: "PREPARE/EXECUTE di embedded C, iterator SQLJ, dan handle SQL/CLI.", sessions: "Sesi 10", ready: true },
         { slug: "stored-procedure", title: "Stored Procedure & Function", goal: "Program yang disimpan di server: 11 perjalanan menjadi 1, parameter IN/OUT, IF dan perulangan.", sessions: "Sesi 10", ready: true }
+      ]
+    },
+    {
+      id: "12", title: "Overview of Transaction Management", lo: ["LO 2"],
+      lessons: [
+        { slug: "transaksi-konkurensi", title: "Transaksi, Konkurensi & Schedule", goal: "Transfer $100 dan bunga 6% berjalan bersamaan: kapan selang-selingnya aman, kapan total uang berubah.", sessions: "Sesi 12", ready: true },
+        { slug: "anomali-konkurensi", title: "Anomali: WR, RW, WW", goal: "Dirty read, unrepeatable read, dan menimpa data yang belum di-commit.", sessions: "Sesi 12", ready: true },
+        { slug: "strict-2pl", title: "Lock & Strict 2PL", goal: "Shared dan exclusive lock, Strict 2PL vs 2PL, dan cascading abort.", sessions: "Sesi 12", ready: true },
+        { slug: "log-recovery", title: "Log & Recovery (ARIES)", goal: "Write-ahead log, lalu tiga fase ARIES: analysis, redo, undo setelah crash.", sessions: "Sesi 12", ready: true }
       ]
     }
   ]

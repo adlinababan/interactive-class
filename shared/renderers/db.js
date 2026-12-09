@@ -10,6 +10,9 @@
  *     { id, type: "flow",  text }   panah kecil penghubung ("→ WHERE")
  *     { id, type: "wire",  title, cap, left, right, msgs: [{ dir: "r"|"l"|"rt", text, tone }] }   rt = pergi-pulang   percakapan program ↔ server
  *     { id, type: "str",   title, cap, parts: [{ t, tone }] }   isi sebuah String (bagian dari input pengguna diberi tone)
+ *     { id, type: "sched", title, cap, rows: ["T1","T2"], acts: [{ r, t, tone }], upto, cur }   jadwal transaksi:
+ *        satu kolom per aksi (urutan waktu), r = baris transaksi; aksi ke-upto dst. belum tampil; cur = aksi yang sedang jalan
+ *        tone: ok | err | lock | wait | dim
  *   sql: versi kode (kunci lesson.code), line: id baris atau [id, ...]
  *   lesson.codeLang: { versi: "java"|"c" } untuk kode bahasa induk (default "sql")
  *   result: { cols, rows, state } | null     tabel hasil di panel kanan bawah
@@ -116,6 +119,13 @@
       renderResult(f, instant, sounds);
       st.live.textContent = f.note || "";
 
+      if (instant && opts.sound && window.Sfx) {
+        // tanpa animasi (kurangi gerakan): tetap beri satu bunyi yang mewakili frame ini
+        if ((f.out || []).some((l) => l.startsWith("!"))) Sfx.play("err", { delay: 0.2 });
+        else if (f.tone === "alert") Sfx.play("alert", { delay: 0.2 });
+        else if (f.tone === "done") Sfx.play("done", { delay: 0.3 });
+        else Sfx.play("card", { delay: 0.05 });
+      }
       if (!instant && window.Sfx) {
         if ((f.note || "") !== (prev.note || "") && f.note) {
           if (f.tone === "alert") sounds.push(["alert", { delay: 0.2 }]);
@@ -288,7 +298,54 @@
       for (const k in e.bars) if (!keep.has(k)) { e.bars[k].row.remove(); delete e.bars[k]; }
     },
 
-    badge(e, it) {
+    sched(e, it, instant, sounds) {
+      head(e, it);
+      const rows = it.rows || ["T1", "T2"], acts = it.acts || [];
+      const key = JSON.stringify([rows, acts.map((a) => [a.r, a.t])]);
+      if (e.key !== key) {
+        e.key = key;
+        if (e.wrap) e.wrap.remove();
+        e.grid = h("div", { class: "db-schedgrid", style: "grid-template-columns: auto repeat(" + Math.max(1, acts.length) + ", auto)" });
+        e.wrap = h("div", { class: "db-sched-wrap" }, e.grid);
+        e.el.append(e.wrap);
+        e.chips = [];
+        rows.forEach((name, r) => {
+          e.grid.append(h("span", { class: "db-sched-lbl t" + r }, name));
+          acts.forEach((a, i) => {
+            const c = h("span", { class: "db-sched-cell" });
+            if (a.r === r) { const chip = h("span", { class: "db-act t" + r }, a.t); c.append(chip); e.chips[i] = chip; }
+            e.grid.append(c);
+          });
+        });
+        e.grid.append(h("span", { class: "db-sched-axis", style: "grid-column: 2 / span " + Math.max(1, acts.length) }, "waktu →"));
+        e.shown = instant ? null : 0;
+      }
+      const upto = it.upto == null ? acts.length : it.upto;
+      const prevShown = e.shown == null ? upto : e.shown;
+      acts.forEach((a, i) => {
+        const chip = e.chips[i];
+        if (!chip) return;
+        chip.className = "db-act t" + a.r + (i >= upto ? " off" : "") + (a.tone ? " " + a.tone : "") + (i === it.cur ? " cur" : "");
+      });
+      if (!instant && upto > prevShown) {
+        for (let i = prevShown; i < upto && i < prevShown + 4; i++) {
+          const a = acts[i];
+          sounds.push([a.tone === "err" ? "err" : a.tone === "wait" ? "alert" : a.tone === "lock" ? "link" : "tick", { delay: 0.1 + (i - prevShown) * 0.12, pitch: a.r ? 0.9 : 0.6 }]);
+        }
+      } else if (!instant && it.cur != null && it.cur !== e.cur) sounds.push(["tick", { delay: 0.1, pitch: 0.7 }]);
+      // jadwal panjang: geser agar aksi yang sedang jalan (atau aksi terakhir yang tampil) terlihat
+      const focus = e.chips[it.cur != null ? it.cur : upto - 1];
+      if (focus && e.wrap.scrollWidth > e.wrap.clientWidth + 4) {
+        const left = Math.max(0, focus.parentNode.offsetLeft - e.wrap.clientWidth / 2);
+        e.wrap.scrollTo({ left, behavior: instant ? "auto" : "smooth" });
+      }
+      e.shown = upto;
+      e.cur = it.cur;
+    },
+
+    badge(e, it, instant, sounds) {
+      if (!instant && e.val != null && e.val !== String(it.value)) sounds.push([it.tone === "bad" ? "fall" : "rise", { delay: 0.25, pitch: 0.6 }]);
+      e.val = String(it.value);
       e.el.className = "db-item db-badge " + (it.tone || "");
       e.el.innerHTML = "<span>" + esc(it.title || "") + "</span><b>" + esc(String(it.value)) + "</b>" + (it.unit ? "<em>" + esc(it.unit) + "</em>" : "");
     },
