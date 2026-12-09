@@ -1,5 +1,6 @@
 // Kerangka kursus: COMP6820001 Object Oriented Programming (BINUS)
-// Disusun dari slide Sesi 8 (Polymorphism), Sesi 9 (Interface and Abstract Class), dan Sesi 10 (Generic).
+// Disusun dari slide Sesi 8 (Polymorphism), Sesi 9 (Interface and Abstract Class), Sesi 10 (Generic),
+// dan Sesi 12 (SOLID Principle II: Interface Segregation & Dependency Injection).
 // Pelajaran dengan `ready: true` sudah tersedia. Modul lain dapat ditambahkan dari course outline.
 window.COURSE = {
   slug: "pemrograman-berorientasi-objek",
@@ -39,6 +40,14 @@ window.COURSE = {
       lessons: [
         { slug: "generic-class", title: "Generic Class & Type Safety", goal: "Kesalahan tipe ketahuan saat kompilasi, bukan saat program crash: ArrayList<String> dan GenericStack<E>.", sessions: "Sesi 10", ready: true },
         { slug: "generic-method", title: "Generic Method & Bounded Type", goal: "Satu method untuk array tipe apa pun, dan <E extends Comparable<E>> agar isinya bisa dibandingkan.", sessions: "Sesi 10", ready: true }
+      ]
+    },
+    {
+      id: "12", title: "SOLID Principle II", lo: ["LO 3", "LO 4"],
+      lessons: [
+        { slug: "interface-segregation", title: "Interface Segregation Principle", goal: "Interface pembayaran yang terlalu gemuk dipecah agar tidak ada class yang menulis method palsu.", sessions: "Sesi 12", ready: true },
+        { slug: "dependency-injection", title: "Dependency Injection", goal: "Aplikasi tidak lagi membuat EmailService sendiri: layanan disuntikkan dari luar, Email atau SMS tinggal ditukar.", sessions: "Sesi 12", ready: true },
+        { slug: "studi-kasus-solid", title: "Studi Kasus: Notifikasi Nilai", goal: "ISP dan DI bekerja bersama, plus menguji aplikasi dengan layanan palsu (mock) tanpa mengirim pesan sungguhan.", sessions: "Sesi 12", ready: true }
       ]
     }
   ]

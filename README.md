@@ -47,6 +47,7 @@ pemrograman-berorientasi-objek/ COMP6820001 Object Oriented Programming (Java)
   lessons/*.js                 Polymorphism: overriding, overloading, polimorfisme-shape
                                Interface & Abstract Class: abstract-class, interface, interface-vs-abstract
                                Generic: generic-class, generic-method
+                               SOLID II: interface-segregation, dependency-injection, studi-kasus-solid
 analisis-perancangan-si/       ISYS6979064 Information Systems Analysis and Design (studi kasus MartKita)
   course.js                    13 modul, 41 pelajaran
   lessons/*.js                 System Architecture: evolusi-arsitektur, client-server, online-batch, topologi-jaringan

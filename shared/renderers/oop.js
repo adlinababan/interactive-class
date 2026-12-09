@@ -2,7 +2,7 @@
  *
  * Tata letak memakai koordinat (u, v): u = ke kanan di layar, v = ke bawah (ke depan).
  * Frame (keadaan panggung):
- *   classes: [{ id, title, u, v, theme, parent, kind, members: [{ id, label, kind: "attr"|"method" }] }]   kind "block" = kotak tanpa awalan "class" (folder, blok try, fungsi)
+ *   classes: [{ id, title, u, v, theme, parent, kind, impl, implLabel, members: [{ id, label, kind: "attr"|"method" }] }]   kind "block" = kotak tanpa awalan "class" (folder, blok try, fungsi)
  *   objects: [{ id, title, u, v, theme, attrs: [[nama, nilai], ...] }]
  *   vars:    [{ id, u, v, to }]            tag variabel di lantai + panah ke objek
  *   loose:   [{ id, text, u, v, z }]       variabel lepas (tanpa class)
@@ -34,8 +34,8 @@
   }
 
   // Java (lesson.lang = "java")
-  const JKW = /\b(abstract|class|interface|extends|implements|new|public|private|protected|static|final|void|return|if|else|for|while|this|super|instanceof|import|package|default)\b/g;
-  const JTY = /\b(int|double|float|long|boolean|char|String|Object|Integer|Double)\b/g;
+  const JKW = /\b(abstract|class|interface|extends|implements|new|public|private|protected|static|final|void|return|if|else|for|while|this|super|instanceof|import|package|default|throw|throws|try|catch|null)\b/g;
+  const JTY = /\b(int|double|float|long|boolean|char|String|Object|Integer|Double|List)\b/g;
   function highlightJava(line) {
     const m = line.match(/^(.*?)(\/\/.*)?$/);
     const parts = m[1].split(/("[^"]*")/);
@@ -89,7 +89,7 @@
       (f.vars || []).forEach((v) => renderVar(v, marks, instant, seen, camPts));
       const java = st.lesson.lang === "java";
       (f.classes || []).forEach((c) => c.parent && renderLink({ id: "inh:" + c.id, from: "c:" + c.id + ".base", to: "c:" + c.parent + ".base", label: c.extLabel === false ? null : java ? "extends" : "mewarisi", inherit: true }, instant, seen));
-      (f.classes || []).forEach((c) => (c.impl || []).forEach((t, i) => renderLink({ id: "imp:" + c.id + ":" + t, from: "c:" + c.id + ".base", to: "c:" + t + ".base", label: "implements", inherit: true, impl: true, lift: i }, instant, seen)));
+      (f.classes || []).forEach((c) => (c.impl || []).forEach((t, i) => renderLink({ id: "imp:" + c.id + ":" + t, from: "c:" + c.id + ".base", to: "c:" + t + ".base", label: c.implLabel === false ? null : "implements", inherit: true, impl: true, lift: i }, instant, seen)));
       (f.links || []).forEach((l, i) => renderLink({ id: "lk:" + (l.id || i), ...l }, instant, seen));
 
       // hapus yang tidak lagi ada

@@ -111,6 +111,7 @@ Pelajaran dengan `lang: "java"` mendapat pewarnaan sintaks Java dan label panah 
 | `classes[].kind` | `"abstract"` → *abstract class* (balok transparan bergaris putus, judul miring); `"interface"` → *interface* |
 | `classes[].impl` | Daftar interface yang di-*implements*, digambar sebagai panah putus-putus berlabel `implements` |
 | `classes[].extLabel: false` | Sembunyikan label `extends` bila panggung ramai |
+| `classes[].implLabel: false` | Sembunyikan label `implements` bila satu class punya banyak interface |
 | `members[].kind: "abstract"` | Method abstract (pil miring bergaris putus) |
 | `loose[].cls: "call"` | Pil pemanggilan method, misalnya `tambah(1, 2)` |
 | `links[].inherit: true` | Panah gaya pewarisan untuk tautan buatan sendiri (mis. interface extends interface) |
