@@ -101,7 +101,7 @@
       renderCode(f);
       renderOut(f.out || [], instant);
       st.live.textContent = f.note || "";
-      if (!instant) playSounds(f, before, prevFlow, prevOut, prevMarks);
+      if (!instant || opts.sound) playSounds(f, before, prevFlow, prevOut, prevMarks);
       st.prevMarks = f.marks || {};
       st.prevNote = f.note || "";
     },
@@ -131,10 +131,13 @@
     if (err && !(f.flow && f.flow.kind === "err")) Sfx.play("err", { delay: 0.35 });   // satu bunyi error per frame
     else if (ok) Sfx.play("ok", { delay: 0.6 });
     else if (changed("new")) Sfx.play("link", { delay: 0.3 });
+    else if (changed("chg")) Sfx.play("link", { delay: 0.25, pitch: 0.8 });
+    else if (changed("hl")) Sfx.play("tick", { delay: 0.25, pitch: 0.7 });   // sorotan anggota class / baris kode
     fresh.filter((ln) => !ln.startsWith("!")).slice(0, 3).forEach((ln, i) => Sfx.play("data", { delay: 0.75 + i * 0.15 }));
     if ((f.note || "") !== (st.prevNote || "") && f.note && !ok && !err) {
       if (f.tone === "alert") Sfx.play("alert", { delay: 0.2 });
       else if (f.tone === "done") Sfx.play("done", { delay: 0.4 });
+      else if (!drops) Sfx.play("card", { delay: 0.05 });   // narasi baru tanpa perubahan lain: tetap ada bunyi
     }
   }
 

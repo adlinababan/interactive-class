@@ -95,7 +95,7 @@
       st.overlay.hidden = true;
       st.view = null;
       st.lastView = null;
-      renderScene(f, opts.instant);
+      renderScene(f, opts.instant, opts.sound);
       renderCode(f);
     },
 
@@ -126,7 +126,7 @@
     else if (f.tone === "alert") Sfx.play("alert", { delay: 0.2 });
   }
 
-  function renderScene(f, instant) {
+  function renderScene(f, instant, sound) {
     const n = f.order.length, vals = f.vals || {}, cmp = f.cmp || [], rev = f.revised || [];
     const sf = f.sortedFrom == null ? n : f.sortedFrom;
     const done = f.done || [], hl = f.hl || {}, lifts = f.lift || {}, gaps = f.gaps || [];
@@ -161,7 +161,7 @@
     const from = {};
     f.order.forEach((id) => (from[id] = { ...st.cols[id].cur }));
     const moving = f.order.some((id) => Math.abs(from[id].u - tg[id].u) > 0.01);
-    if (!instant) playSounds(f, from, tg, cmp, moving, newlyFinal);
+    if (!instant || sound) playSounds(f, from, tg, cmp, moving, newlyFinal);
     st.cancel();
     if (f.result === "swap" || !cmp.length) st.conn.hide();
     st.cancel = Iso.tween(instant ? 0 : moving ? 720 : 380, (t) => {

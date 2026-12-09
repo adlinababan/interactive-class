@@ -378,7 +378,7 @@
     this.paused = false;
     this.fi = -1;
     this.show(this.baseFrame(this.k), true);
-    if (Motion.reduce) { this.fi = st.frames.length - 1; this.show(last(st.frames), true); this.setPlayBtn("done"); return; }
+    if (Motion.reduce) { this.fi = st.frames.length - 1; this.show(last(st.frames), true, true); this.setPlayBtn("done"); return; }   // tanpa animasi, suara tetap
     this.setPlayBtn("playing");
     this.timer = setTimeout(() => this.tick(), 380);
   };
@@ -471,8 +471,8 @@
   Player.prototype.toggleMotion = function () { Motion.set(Motion.reduce); this.syncMotion(); this.replay(); };
   Player.prototype.toggleSound = function () { window.Sfx.setEnabled(!window.Sfx.enabled); this.syncSound(); };
 
-  Player.prototype.show = function (frame, instant) {
-    this.renderer.render(frame, { instant, lesson: this.lesson });
+  Player.prototype.show = function (frame, instant, sound) {
+    this.renderer.render(frame, { instant, sound: !!sound, lesson: this.lesson });
     this.updateMetrics(frame.metrics || {}, frame.approx || {}, instant);
   };
 
