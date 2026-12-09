@@ -1,14 +1,14 @@
 /* Pelajaran: Interface Segregation Principle (Modul 12 · Sesi 12 · LO 3, LO 4)
- * Mengikuti slide "Solid principle II – Interface segregation": interface besar Payment, BankPayment dan LoanPayment yang
- * terpaksa mengisi method tak relevan dengan UnsupportedOperationException, lalu dipecah menjadi InitiablePayment,
- * StatusPayment, ListPayment, SettleablePayment, RepayablePayment. Nama method (termasuk ejaan "intiateLoanSettlement")
- * mengikuti slide. Isi method dibuat konkret (SPP, cicilan) agar bisa dijalankan; QrisPayment adalah contoh tambahan.
- * Semua kode dikompilasi dan dijalankan dengan javac/java 21; output dan pesan error dicocokkan.
+ * Seluruh kode diambil apa adanya dari slide "Solid principle II – Interface segregation" (slide 3–9):
+ * interface Payment, BankPayment dan LoanPayment yang terpaksa melempar UnsupportedOperationException,
+ * lalu InitiablePayment, StatusPayment, ListPayment, SettleablePayment, RepayablePayment.
+ * Isi method "// ..." dan ejaan "intiateLoanSettlement" dibiarkan sesuai slide. Karena isi method disingkat,
+ * kode ini cuplikan (tidak dijalankan); strukturnya diperiksa dengan javac memakai isi method pengganti.
  */
 (function () {
   const P = {
     Payment: { u: -1.0, v: -4.2 },
-    Bank: { u: -4.2, v: 1.0 }, Loan: { u: 2.4, v: 1.0 }, Qris: { u: 6.6, v: 1.0 },
+    Bank: { u: -4.2, v: 1.4 }, Loan: { u: 2.6, v: 1.4 },
     Ini: { u: -6.6, v: -4.4 }, Sta: { u: -3.2, v: -4.4 }, Lis: { u: 0.2, v: -4.4 }, Set: { u: 3.6, v: -4.4 }, Rep: { u: 7.0, v: -4.4 }
   };
   const A = (id, label) => ({ id, label, kind: "abstract" });
@@ -25,12 +25,14 @@
   const loanFat = () => ({ id: "Loan", title: "LoanPayment", ...P.Loan, theme: "rose", impl: ["Payment"], members: [M("ini", "initiatePayments()", true), M("sta", "status()"), M("lis", "getPayments()"), M("set", "intiateLoanSettlement()"), M("rep", "initiateRePayment()")] });
   const bankOk = () => ({ id: "Bank", title: "BankPayment", ...P.Bank, theme: "sand", impl: ["Ini", "Sta", "Lis"], implLabel: false, members: [M("ini", "initiatePayments()"), M("sta", "status()"), M("lis", "getPayments()")] });
   const loanOk = () => ({ id: "Loan", title: "LoanPayment", ...P.Loan, theme: "rose", impl: ["Sta", "Lis", "Set", "Rep"], implLabel: false, members: [M("sta", "status()"), M("lis", "getPayments()"), M("set", "intiateLoanSettlement()"), M("rep", "initiateRePayment()")] });
-  const qris = () => ({ id: "Qris", title: "QrisPayment", ...P.Qris, theme: "violet", impl: ["Ini", "Sta"], implLabel: false, members: [M("ini", "initiatePayments()"), M("sta", "status()")] });
 
-  // ---------- kode ----------
-  const IMP = [["imp", "import java.util.List;"], ["", ""]];
+  // ---------- kode (persis slide) ----------
+  const ov = (id, sig, body) => [["", "    @Override"], [id, "    public " + sig + " {"], [id, "        " + body], [id, "    }"]];
+  const DOTS = "// ...";
+  const THROW = (what) => "throw new UnsupportedOperationException(\"This is not a " + what + " payment\");";
   const PAYMENT = [
-    ["i_pay", "interface Payment {"],
+    ["i_c", "// A large interface that has methods for different types of payments"],
+    ["i_pay", "public interface Payment {"],
     ["i_ini", "    void initiatePayments();"],
     ["i_sta", "    Object status();"],
     ["i_lis", "    List<Object> getPayments();"],
@@ -39,166 +41,124 @@
     ["", "}"],
     ["", ""]
   ];
-  const BANK_BODY = [
-    ["b_ini", "    @Override public void initiatePayments() { System.out.println(\"Transfer SPP Rp 7.500.000 dimulai\"); }"],
-    ["b_sta", "    @Override public Object status() { return \"BERHASIL\"; }"],
-    ["b_lis", "    @Override public List<Object> getPayments() { return List.of(\"SPP ganjil\"); }"]
-  ];
-  const LOAN_BODY = [
-    ["l_sta", "    @Override public Object status() { return \"CICILAN 3/12\"; }"],
-    ["l_lis", "    @Override public List<Object> getPayments() { return List.of(\"Cicilan laptop\"); }"],
-    ["l_set", "    @Override public void intiateLoanSettlement() { System.out.println(\"Pelunasan diproses\"); }"],
-    ["l_rep", "    @Override public void initiateRePayment() { System.out.println(\"Cicilan ke-4 dibayar\"); }"]
-  ];
-  const FAT_CLASSES = [
-    ["b_cls", "class BankPayment implements Payment {"],
-    ...BANK_BODY,
-    ["b_c1", "    // tidak relevan untuk bank, tetapi WAJIB ditulis"],
-    ["b_set", "    @Override public void intiateLoanSettlement() {"],
-    ["b_set", "        throw new UnsupportedOperationException(\"This is not a bank payment\");"],
-    ["b_set", "    }"],
-    ["b_rep", "    @Override public void initiateRePayment() {"],
-    ["b_rep", "        throw new UnsupportedOperationException(\"This is not a bank payment\");"],
-    ["b_rep", "    }"],
+  const BANK_FAT = [
+    ["b_c", "// A class that implements the Payment interface for bank payments"],
+    ["b_cls", "public class BankPayment implements Payment {"],
+    ...ov("b_ini", "void initiatePayments()", DOTS), ["", ""],
+    ...ov("b_sta", "Object status()", DOTS), ["", ""],
+    ...ov("b_lis", "List<Object> getPayments()", DOTS), ["", ""],
+    ["b_c2", "    // These methods are not relevant for bank payments, but the class has to implement them"],
+    ...ov("b_set", "void intiateLoanSettlement()", THROW("bank")), ["", ""],
+    ...ov("b_rep", "void initiateRePayment()", THROW("bank")),
     ["", "}"],
+    ["", ""]
+  ];
+  const LOAN_FAT = [
+    ["l_c", "// A class that implements the Payment interface for loan payments"],
+    ["l_cls", "public class LoanPayment implements Payment {"],
+    ["l_c2", "    // This method is not relevant for loan payments, but the class has to implement it"],
+    ...ov("l_ini", "void initiatePayments()", THROW("loan")), ["", ""],
+    ...ov("l_sta", "Object status()", DOTS), ["", ""],
+    ...ov("l_lis", "List<Object> getPayments()", DOTS), ["", ""],
+    ...ov("l_set", "void intiateLoanSettlement()", DOTS), ["", ""],
+    ...ov("l_rep", "void initiateRePayment()", DOTS),
+    ["", "}"]
+  ];
+  const SPLIT = [
+    ["s_lis", "// An interface for payments that have a list of payments"],
+    ["s_lis", "public interface ListPayment {"], ["s_lis", "    List<Object> getPayments();"], ["s_lis", "}"], ["", ""],
+    ["s_set", "// An interface for payments that can be settled"],
+    ["s_set", "public interface SettleablePayment {"], ["s_set", "    void intiateLoanSettlement();"], ["s_set", "}"], ["", ""],
+    ["s_rep", "// An interface for payments that can be repaid"],
+    ["s_rep", "public interface RepayablePayment {"], ["s_rep", "    void initiateRePayment();"], ["s_rep", "}"], ["", ""],
+    ["s_ini", "// An interface for payments that can be initiated"],
+    ["s_ini", "public interface InitiablePayment {"], ["s_ini", "    void initiatePayments();"], ["s_ini", "}"], ["", ""],
+    ["s_sta", "// An interface for payments that have a status"],
+    ["s_sta", "public interface StatusPayment {"], ["s_sta", "    Object status();"], ["s_sta", "}"], ["", ""]
+  ];
+  const BANK_OK = [
+    ["b_c0", "// Now the classes only implement the interfaces that are relevant to them"],
     ["", ""],
-    ["l_cls", "class LoanPayment implements Payment {"],
-    ["l_c1", "    // tidak relevan untuk pinjaman, tetapi WAJIB ditulis"],
-    ["l_ini", "    @Override public void initiatePayments() {"],
-    ["l_thr", "        throw new UnsupportedOperationException(\"This is not a loan payment\");"],
-    ["l_ini", "    }"],
-    ...LOAN_BODY,
+    ["b_c", "// A class that implements the interfaces for bank payments"],
+    ["b_cls", "public class BankPayment implements InitiablePayment, StatusPayment, ListPayment {"],
+    ...ov("b_ini", "void initiatePayments()", DOTS), ["", ""],
+    ...ov("b_sta", "Object status()", DOTS), ["", ""],
+    ...ov("b_lis", "List<Object> getPayments()", DOTS),
     ["", "}"],
     ["", ""]
   ];
-  const SMALL_I = [
-    ["s_ini", "interface InitiablePayment  { void initiatePayments(); }"],
-    ["s_sta", "interface StatusPayment     { Object status(); }"],
-    ["s_lis", "interface ListPayment       { List<Object> getPayments(); }"],
-    ["s_set", "interface SettleablePayment { void intiateLoanSettlement(); }"],
-    ["s_rep", "interface RepayablePayment  { void initiateRePayment(); }"],
-    ["", ""]
+  const LOAN_OK = [
+    ["l_c", "// A class that implements the interfaces for loan payments"],
+    ["l_cls", "public class LoanPayment implements StatusPayment, ListPayment, SettleablePayment, RepayablePayment {"],
+    ...ov("l_sta", "Object status()", DOTS), ["", ""],
+    ...ov("l_lis", "List<Object> getPayments()", DOTS), ["", ""],
+    ...ov("l_set", "void intiateLoanSettlement()", DOTS), ["", ""],
+    ...ov("l_rep", "void initiateRePayment()", DOTS),
+    ["", "}"]
   ];
-  const OK_CLASSES = [
-    ["b_cls", "class BankPayment implements InitiablePayment, StatusPayment, ListPayment {"],
-    ...BANK_BODY,
-    ["", "}"],
-    ["", ""],
-    ["l_cls", "class LoanPayment implements StatusPayment, ListPayment, SettleablePayment, RepayablePayment {"],
-    ...LOAN_BODY,
-    ["", "}"],
-    ["", ""]
-  ];
-  const MAIN = (...rows) => [["m_cls", "public class Main {"], ["", "    public static void main(String[] args) {"], ...rows, ["", "    }"], ["", "}"]];
+  const mark = (rows) => rows.map(([id, t]) => [(/^public (class|interface)/.test(t) ? "+" : "") + id, t]);   // badge "baru" hanya di baris deklarasi
   const CODE = {
-    fat: [...IMP, ...PAYMENT, ...FAT_CLASSES, ...MAIN(
-      ["m_list", "        List<Payment> semua = List.of(new BankPayment(), new LoanPayment());"],
-      ["m_for", "        for (Payment p : semua) {"],
-      ["m_call", "            p.initiatePayments();"],
-      ["", "        }"])],
-    split: [...IMP, ...SMALL_I.map(([id, t]) => [id ? "+" + id : "", t])],
-    ok: [...IMP, ...SMALL_I, ...OK_CLASSES, ...MAIN(
-      ["+m_list", "        List<InitiablePayment> mulai = List.of(new BankPayment());"],
-      ["+m_for", "        for (InitiablePayment p : mulai) p.initiatePayments();"],
-      ["", ""],
-      ["+m_cek", "        List<StatusPayment> cek = List.of(new BankPayment(), new LoanPayment());"],
-      ["+m_for2", "        for (StatusPayment s : cek) System.out.println(s.status());"])],
-    err: [...IMP, ...SMALL_I, ...OK_CLASSES, ...MAIN(
-      ["+m_bad", "        InitiablePayment p = new LoanPayment();"],
-      ["", "        p.initiatePayments();"])],
-    qris: [...IMP, ...SMALL_I, ...OK_CLASSES,
-      ["+q_cls", "class QrisPayment implements InitiablePayment, StatusPayment {"],
-      ["+q_ini", "    @Override public void initiatePayments() { System.out.println(\"Scan QRIS kantin Rp 18.000\"); }"],
-      ["+q_sta", "    @Override public Object status() { return \"LUNAS\"; }"],
-      ["+", "}"],
-      ["", ""],
-      ...MAIN(
-        ["m_list", "        List<InitiablePayment> mulai = List.of(new BankPayment(), new QrisPayment());"],
-        ["m_for", "        for (InitiablePayment p : mulai) p.initiatePayments();"])]
+    fat: PAYMENT,
+    bank: [...PAYMENT, ...mark(BANK_FAT)],
+    loan: [...PAYMENT, ...BANK_FAT, ...mark(LOAN_FAT)],
+    split: mark(SPLIT),
+    bankOk: [...SPLIT, ...mark(BANK_OK)],
+    loanOk: [...SPLIT, ...BANK_OK, ...mark(LOAN_OK)]
   };
-  const lineOf = (ver, id) => CODE[ver].findIndex((l) => l[0].replace(/^\+/, "") === id) + 1;
 
   // ---------- metrik ----------
   const metricsOf = (f) => {
     const cls = (f.classes || []).filter((c) => c.kind !== "interface");
-    const out = f.out || [];
     return {
-      dummy: cls.reduce((n, c) => n + c.members.filter((m) => /throw/.test(m.label)).length, 0),
+      iface: (f.classes || []).filter((c) => c.kind === "interface").length,
       written: cls.reduce((n, c) => n + c.members.length, 0),
-      crash: out.filter((l) => /^!Exception in thread/.test(l)).length,
-      cerr: out.filter((l) => /^!\S+\.java:\d+: error/.test(l)).length
+      dummy: cls.reduce((n, c) => n + c.members.filter((m) => /throw/.test(m.label)).length, 0)
     };
   };
   const S = OOPStory({ classes: [], objects: [], vars: [], loose: [], out: [], code: "fat" }, metricsOf);
   const steps = [];
 
-  // 1 — MASALAH: interface gemuk
+  // 1 — MASALAH: interface besar (slide 4)
   S.s.classes = [fat()];
-  S.snap({ line: "i_pay", note: "Satu interface besar untuk SEMUA jenis pembayaran: 5 method", marks: { "c:Payment": "new" }, dur: 2300 });
-  S.snap({ line: ["i_set", "i_rep"], note: "Dua method ini hanya masuk akal untuk pinjaman (cicilan)", marks: { "c:Payment.m:set": "hl", "c:Payment.m:rep": "hl" }, dur: 2300 });
+  S.snap({ line: ["i_c", "i_pay"], note: "Satu interface besar untuk semua jenis pembayaran: 5 method", marks: { "c:Payment": "new" }, dur: 2300 });
+  S.snap({ line: ["i_set", "i_rep"], note: "Dua method ini hanya relevan untuk pembayaran pinjaman (loan)", marks: { "c:Payment.m:set": "hl", "c:Payment.m:rep": "hl" }, dur: 2300 });
   steps.push(S.take());
 
-  // 2 — BankPayment terpaksa
+  // 2 — BankPayment (slide 5)
+  S.s.code = "bank";
   S.s.classes.push(bankFat());
-  S.snap({ line: ["b_cls", "b_ini", "b_sta", "b_lis"], note: "Transfer bank hanya butuh 3 method…", marks: { "c:Bank": "new" }, dur: 2100 });
-  S.snap({ line: ["b_c1", "b_set", "b_rep"], note: "…tetapi implements Payment memaksa menulis 5. Dua sisanya diisi throw", tone: "alert", marks: { "c:Bank.m:set": "err", "c:Bank.m:rep": "err" }, dur: 2600 });
+  S.snap({ line: ["b_cls", "b_ini", "b_sta", "b_lis"], note: "Pembayaran bank hanya butuh 3 method…", marks: { "c:Bank": "new" }, dur: 2100 });
+  S.snap({ line: ["b_c2", "b_set", "b_rep"], note: "…tetapi tetap wajib menulis 5. Dua sisanya hanya melempar exception", tone: "alert", marks: { "c:Bank.m:set": "err", "c:Bank.m:rep": "err" }, dur: 2600 });
   steps.push(S.take());
 
-  // 3 — LoanPayment terpaksa
+  // 3 — LoanPayment (slide 6)
+  S.s.code = "loan";
   S.s.classes.push(loanFat());
-  S.snap({ line: ["l_cls", "l_c1", "l_ini", "l_thr"], note: "Pinjaman tidak \"memulai pembayaran\", tetapi tetap wajib menulis initiatePayments()", tone: "alert", marks: { "c:Loan": "new", "c:Loan.m:ini": "err" }, dur: 2700 });
+  S.snap({ line: ["l_cls", "l_c2", "l_ini"], note: "LoanPayment juga terpaksa: initiatePayments() tidak relevan untuk pinjaman", tone: "alert", marks: { "c:Loan": "new", "c:Loan.m:ini": "err" }, dur: 2700 });
   steps.push(S.take());
 
-  // 4 — KASUS: crash saat runtime
-  S.s.objects = [{ id: "ob", title: "BankPayment", u: -4.2, v: 6.0, theme: "sand", attrs: [] }, { id: "ol", title: "LoanPayment", u: 2.4, v: 6.0, theme: "rose", attrs: [] }];
-  S.s.vars = [{ id: "semua", label: "List<Payment> semua", u: -1.0, v: 8.4, to: "ob" }];
-  S.snap({ line: "m_list", note: "Keduanya bertipe Payment, jadi compiler mengizinkan masuk satu list", marks: { "o:ob": "new", "o:ol": "new" }, dur: 2100 });
-  S.s.out = ["Transfer SPP Rp 7.500.000 dimulai"];
-  S.snap({ line: ["m_for", "m_call"], note: "p.initiatePayments() pada BankPayment: berhasil", tone: "done", flow: { path: ["v:semua", "o:ob", "c:Bank.m:ini"] }, marks: { "c:Bank.m:ini": "ok" }, dur: 2000 });
-  S.s.out.push("!Exception in thread \"main\" java.lang.UnsupportedOperationException: This is not a loan payment", "!\tat LoanPayment.initiatePayments(Main.java:" + lineOf("fat", "l_thr") + ")", "!\tat Main.main(Main.java:" + lineOf("fat", "m_call") + ")");
-  S.snap({ line: ["m_call", "l_thr"], note: "Pada LoanPayment: CRASH saat program berjalan. Compiler tidak bisa mencegahnya", tone: "alert", flow: { path: ["v:semua", "o:ol", "c:Loan.m:ini"], kind: "err" }, marks: { "c:Loan.m:ini": "err", "o:ol": "err" }, dur: 2800 });
-  steps.push(S.take());
-
-  // 5 — TEKNIK: pecah interface
+  // 4 — TEKNIK: pecah (slide 7)
   S.s.code = "split";
-  S.s.objects = [];
-  S.s.vars = [];
-  S.s.out = [];
   S.s.classes = SMALL();
-  S.snap({ line: ["s_ini", "s_sta", "s_lis", "s_set", "s_rep"], note: "Pecah menjadi 5 interface kecil, masing-masing satu kemampuan", marks: { "c:Ini": "new", "c:Sta": "new", "c:Lis": "new", "c:Set": "new", "c:Rep": "new" }, dur: 2700 });
+  S.snap({ line: ["s_lis", "s_set", "s_rep", "s_ini", "s_sta"], note: "Interface Payment dipecah menjadi 5 interface kecil yang spesifik", marks: { "c:Ini": "new", "c:Sta": "new", "c:Lis": "new", "c:Set": "new", "c:Rep": "new" }, dur: 2700 });
   steps.push(S.take());
 
-  // 6 — SOLUSI: implements yang relevan saja
-  S.s.code = "ok";
+  // 5 — SOLUSI: BankPayment (slide 8)
+  S.s.code = "bankOk";
+  S.s.classes = SMALL().concat([bankOk()]);
+  S.snap({ line: ["b_c0", "b_cls"], note: "BankPayment hanya implements 3 interface yang relevan", tone: "done", marks: { "c:Bank": "new", "c:Ini": "hl", "c:Sta": "hl", "c:Lis": "hl" }, dur: 2500 });
+  steps.push(S.take());
+
+  // 6 — SOLUSI: LoanPayment (slide 9)
+  S.s.code = "loanOk";
   S.s.classes = SMALL().concat([bankOk(), loanOk()]);
-  S.snap({ line: "b_cls", note: "BankPayment memilih 3 interface yang memang ia butuhkan", marks: { "c:Bank": "new" }, dur: 2200 });
-  S.snap({ line: "l_cls", note: "LoanPayment memilih 4. Tidak ada lagi method palsu berisi throw", tone: "done", marks: { "c:Loan": "new" }, dur: 2300 });
-  S.s.objects = [{ id: "ob", title: "BankPayment", u: -4.2, v: 6.0, theme: "sand", attrs: [] }, { id: "ol", title: "LoanPayment", u: 2.4, v: 6.0, theme: "rose", attrs: [] }];
-  S.s.out = ["Transfer SPP Rp 7.500.000 dimulai", "BERHASIL", "CICILAN 3/12"];
-  S.snap({ line: ["m_list", "m_for", "m_cek", "m_for2"], note: "Setiap list hanya berisi objek yang benar-benar punya kemampuannya", tone: "done", flow: { path: ["o:ol", "c:Loan.m:sta"] }, marks: { "c:Bank.m:ini": "ok", "c:Loan.m:sta": "ok" }, dur: 2700 });
+  S.snap({ line: ["l_cls"], note: "LoanPayment hanya implements 4 interface yang relevan. Tidak ada lagi throw", tone: "done", marks: { "c:Loan": "new", "c:Sta": "hl", "c:Lis": "hl", "c:Set": "hl", "c:Rep": "hl" }, dur: 2600 });
   steps.push(S.take());
   const baseline = JSON.parse(JSON.stringify(S.s));
 
-  // 7 — KASUS: kesalahan pindah ke compiler
-  S.s.code = "err";
-  S.s.objects = [{ id: "ol", title: "LoanPayment", u: 2.4, v: 6.0, theme: "rose", attrs: [] }];
-  S.s.out = ["!Main.java:" + lineOf("err", "m_bad") + ": error: incompatible types: LoanPayment cannot be converted to InitiablePayment"];
-  S.snap({ line: "m_bad", note: "Menyuruh pinjaman \"memulai pembayaran\" sekarang ditolak sebelum program berjalan", tone: "alert", flow: { path: ["o:ol", "c:Ini"], kind: "err" }, marks: { "c:Ini": "miss", "o:ol": "err" }, dur: 2800 });
-  steps.push(S.take());
-
-  // 8 — KASUS: jenis pembayaran baru
-  S.s.code = "qris";
-  S.s.classes = SMALL().concat([bankOk(), loanOk(), qris()]);
-  S.s.objects = [];
-  S.s.out = [];
-  S.snap({ line: ["q_cls", "q_ini", "q_sta"], note: "Pembayaran baru QRIS: cukup 2 interface, cukup 2 method", tone: "done", marks: { "c:Qris": "new" }, dur: 2400 });
-  S.s.out = ["Transfer SPP Rp 7.500.000 dimulai", "Scan QRIS kantin Rp 18.000"];
-  S.snap({ line: ["m_list", "m_for"], note: "BankPayment dan LoanPayment tidak disentuh sama sekali", tone: "done", flow: { path: ["c:Qris", "c:Ini"] }, marks: { "c:Bank": "ok", "c:Loan": "ok" }, dur: 2400 });
-  steps.push(S.take());
-
-  // 9 — RANGKUMAN
+  // 7 — RANGKUMAN
   Object.assign(S.s, JSON.parse(JSON.stringify(baseline)));
-  S.snap({ line: ["b_cls", "l_cls"], note: "Interface kecil & spesifik: class hanya bergantung pada yang ia pakai", tone: "done", dur: 900 });
+  S.snap({ line: ["b_cls", "l_cls"], note: "Interface kecil & spesifik: class hanya bergantung pada method yang ia pakai", tone: "done", dur: 900 });
   steps.push(S.take());
 
   Kelas.registerLesson({
@@ -206,22 +166,20 @@
     renderer: "oop",
     lang: "java",
     title: "Interface Segregation Principle",
-    subtitle: "Satu interface pembayaran yang terlalu gemuk memaksa setiap class menulis method yang tidak ia butuhkan. Pecah menjadi interface kecil, dan kesalahan pindah dari saat crash ke saat kompilasi.",
+    subtitle: "Satu interface Payment yang terlalu besar memaksa BankPayment dan LoanPayment menulis method yang tidak mereka butuhkan. Pecah menjadi interface kecil, dan setiap class hanya memilih yang relevan.",
     minutes: 15,
     level: "Menengah",
     lo: "LO 3, LO 4",
     learn: [
-      { text: "Mengenali interface yang terlalu gemuk (fat interface)", at: 0 },
-      { text: "Method palsu: UnsupportedOperationException", at: 1 },
-      { text: "Bahaya: crash saat runtime yang tidak dicegah compiler", at: 3 },
-      { text: "Memecah menjadi interface kecil dan spesifik", at: 4 },
-      { text: "Menambah jenis baru tanpa mengubah class lama", at: 7 }
+      { text: "Pengertian Interface Segregation Principle", at: 0 },
+      { text: "Gejala interface terlalu besar: method yang terpaksa ditulis", at: 1 },
+      { text: "Memecah interface menjadi interface kecil yang spesifik", at: 3 },
+      { text: "Satu class implements beberapa interface sekaligus", at: 4 }
     ],
     metrics: [
-      { key: "dummy", label: "Method palsu (throw)", icon: "✕" },
-      { key: "written", label: "Method ditulis", icon: "ƒ" },
-      { key: "crash", label: "Crash runtime", icon: "!" },
-      { key: "cerr", label: "Error kompilasi", icon: "⚠" }
+      { key: "iface", label: "Interface", icon: "◇" },
+      { key: "written", label: "Method ditulis di class", icon: "ƒ" },
+      { key: "dummy", label: "Method tak relevan (throw)", icon: "✕" }
     ],
     legend: [
       { color: "#3b82f6", label: "Interface" },
@@ -232,10 +190,10 @@
     initial: steps[0][0],
     steps: [
       {
-        kind: "MASALAH", short: "Interface gemuk", title: "Satu interface untuk semuanya",
+        kind: "MASALAH", short: "Interface besar", title: "Satu interface untuk semua pembayaran",
         text: [
-          "Aplikasi pembayaran kampus punya dua jenis pembayaran: **transfer bank** (bayar SPP) dan **pinjaman** (cicilan laptop). Semua kemampuan dikumpulkan di satu interface `Payment` berisi 5 method.",
-          "Dua di antaranya, `intiateLoanSettlement()` (pelunasan) dan `initiateRePayment()` (bayar cicilan), hanya masuk akal untuk pinjaman. (Ejaan nama method mengikuti slide.)"
+          "**Interface Segregation Principle** (ISP) menyatakan: *tidak boleh ada kode yang dipaksa bergantung pada method yang tidak ia gunakan*. Interface yang besar sebaiknya dipecah menjadi interface yang lebih kecil dan spesifik, sehingga class pemakainya hanya perlu tahu method yang relevan baginya.",
+          "Contoh di slide: interface `Payment` berisi 5 method untuk berbagai jenis pembayaran. Dua di antaranya, `intiateLoanSettlement()` (pelunasan pinjaman) dan `initiateRePayment()` (pembayaran cicilan), hanya masuk akal untuk pembayaran pinjaman."
         ],
         callout: { type: "ANALOGI", text: "Seperti formulir beasiswa yang mewajibkan semua mahasiswa mengisi kolom \"nama perusahaan tempat bekerja\", padahal sebagian besar belum bekerja. Mereka terpaksa menulis \"-\" atau mengarang isinya." },
         changed: [["+", "interface Payment: 5 method"]],
@@ -244,84 +202,67 @@
       {
         kind: "TEKNIK", short: "BankPayment", title: "BankPayment yang terpaksa",
         text: [
-          "Aturan interface: class yang `implements Payment` **wajib** menulis kelima method-nya. BankPayment hanya butuh tiga.",
-          "Dua sisanya diisi **method palsu** yang langsung melempar `UnsupportedOperationException(\"This is not a bank payment\")`. Kode tetap lolos kompilasi, tetapi isinya bohong: class ini mengaku bisa, padahal tidak."
+          "Aturan interface di Java: class yang `implements Payment` **wajib** menulis kelima method-nya. Pembayaran bank hanya butuh tiga: `initiatePayments()`, `status()`, dan `getPayments()`.",
+          "Dua sisanya tetap harus ditulis, dan isinya hanya `throw new UnsupportedOperationException(\"This is not a bank payment\")`. Komentar di slide menyebutnya: *these methods are not relevant for bank payments, but the class has to implement them*."
         ],
-        changed: [["+", "BankPayment: 5 method, 2 palsu"]],
+        callout: { type: "PERLU DIKETAHUI", text: "UnsupportedOperationException adalah cara Java mengatakan \"saya tidak bisa melakukan ini\". Method seperti ini mengaku ada, tetapi akan gagal kalau dipanggil saat program berjalan." },
+        changed: [["+", "BankPayment: 5 method, 2 hanya throw"]],
         frames: steps[1]
       },
       {
         kind: "TEKNIK", short: "LoanPayment", title: "LoanPayment juga terpaksa",
         text: [
-          "LoanPayment mengalami hal yang sama dari arah sebaliknya: pinjaman tidak \"memulai pembayaran\" seperti transfer, tetapi tetap harus menulis `initiatePayments()` yang isinya `throw`.",
-          "Total ada **3 method palsu** di dua class. Setiap kali `Payment` ditambah method baru, kedua class dipaksa berubah lagi."
+          "Hal yang sama terjadi dari arah sebaliknya. Pembayaran pinjaman tidak memakai `initiatePayments()`, tetapi `LoanPayment` tetap wajib menulisnya, dengan isi `throw new UnsupportedOperationException(\"This is not a loan payment\")`.",
+          "Total ada **3 method yang tidak relevan** di dua class. Setiap kali `Payment` ditambah method baru, kedua class ikut dipaksa berubah meskipun mungkin tidak membutuhkannya."
         ],
-        changed: [["+", "LoanPayment: 5 method, 1 palsu"], ["~", "Method palsu 2 → 3"]],
+        changed: [["+", "LoanPayment: 5 method, 1 hanya throw"], ["~", "Method tak relevan 2 → 3"]],
         frames: steps[2]
-      },
-      {
-        kind: "KASUS", short: "Crash", title: "Kasus: crash saat program berjalan",
-        text: [
-          "Karena keduanya bertipe `Payment`, compiler mengizinkan keduanya masuk ke `List<Payment>` dan dipanggil `initiatePayments()`. Untuk BankPayment hasilnya benar.",
-          "Untuk LoanPayment, program **crash** dengan `UnsupportedOperationException`. Kesalahan desain ini baru ketahuan saat program sudah dipakai pengguna."
-        ],
-        changed: [["+", "Output: Transfer SPP dimulai"], ["+", "Crash: UnsupportedOperationException"]],
-        frames: steps[3]
       },
       {
         kind: "TEKNIK", short: "Pecah", title: "Pecah menjadi interface kecil",
         text: [
-          "**Interface Segregation Principle**: *tidak boleh ada kode yang dipaksa bergantung pada method yang tidak ia pakai*. Interface besar dipecah menjadi beberapa interface kecil yang **spesifik**.",
-          "Slide memecah `Payment` menjadi lima: `InitiablePayment`, `StatusPayment`, `ListPayment`, `SettleablePayment`, dan `RepayablePayment`. Masing-masing mewakili **satu kemampuan**."
+          "Desain yang lebih baik menurut slide: interface `Payment` dipecah menjadi lima interface kecil yang spesifik, masing-masing mewakili **satu kemampuan**:",
+          "`ListPayment` (punya daftar pembayaran), `SettleablePayment` (bisa dilunasi), `RepayablePayment` (bisa dicicil), `InitiablePayment` (bisa dimulai), dan `StatusPayment` (punya status)."
         ],
         callout: { type: "IDE KUNCI", text: "Interface yang baik dinamai menurut kemampuan (\"bisa dicek statusnya\", \"bisa dicicil\"), bukan menurut semua hal yang mungkin dilakukan sebuah objek." },
         changed: [["-", "interface Payment"], ["+", "5 interface kecil"]],
+        frames: steps[3]
+      },
+      {
+        kind: "SOLUSI", short: "BankPayment", title: "BankPayment memilih yang relevan",
+        text: [
+          "Java mengizinkan satu class meng-*implements* beberapa interface sekaligus. `BankPayment implements InitiablePayment, StatusPayment, ListPayment`.",
+          "Hanya 3 method yang ditulis, dan semuanya memang dipakai. Tidak ada lagi method yang isinya `throw`."
+        ],
+        changed: [["~", "BankPayment: 5 → 3 method"], ["~", "Method tak relevan di BankPayment 2 → 0"]],
         frames: steps[4]
       },
       {
-        kind: "SOLUSI", short: "Pilih sendiri", title: "Setiap class memilih kemampuannya",
+        kind: "SOLUSI", short: "LoanPayment", title: "LoanPayment memilih yang relevan",
         text: [
-          "Java mengizinkan satu class meng-*implements* banyak interface. BankPayment memilih `InitiablePayment, StatusPayment, ListPayment` (3 method). LoanPayment memilih `StatusPayment, ListPayment, SettleablePayment, RepayablePayment` (4 method).",
-          "Tidak ada lagi method palsu. Kode yang hanya butuh status cukup memakai `List<StatusPayment>`, dan kedua jenis pembayaran bisa masuk ke sana dengan aman."
+          "`LoanPayment implements StatusPayment, ListPayment, SettleablePayment, RepayablePayment`. Ia tidak memilih `InitiablePayment`, sehingga tidak perlu menulis `initiatePayments()`.",
+          "Hasilnya, dari 10 method menjadi **7 method**, dan **0 method tak relevan**. Menurut slide, sistem menjadi lebih *decoupled* (tidak saling terikat) dan lebih mudah diubah."
         ],
-        changed: [["~", "Method palsu 3 → 0"], ["~", "Method ditulis 10 → 7"], ["~", "Crash runtime 1 → 0"]],
+        changed: [["~", "LoanPayment: 5 → 4 method"], ["~", "Method ditulis 10 → 7"], ["~", "Method tak relevan 3 → 0"]],
         frames: steps[5]
-      },
-      {
-        kind: "KASUS", short: "Compiler", title: "Kasus: kesalahan ketahuan lebih awal",
-        text: [
-          "Bagaimana jika seseorang tetap mencoba `InitiablePayment p = new LoanPayment();`?",
-          "Compiler menolak: *incompatible types: LoanPayment cannot be converted to InitiablePayment*. Kesalahan yang dulu menjadi crash di tangan pengguna, sekarang tertangkap **sebelum program dijalankan**."
-        ],
-        changed: [["+", "Error kompilasi: incompatible types"]],
-        frames: steps[6]
-      },
-      {
-        kind: "KASUS", short: "QRIS", title: "Kasus: pembayaran baru",
-        text: [
-          "Kampus menambah pembayaran **QRIS** di kantin. `QrisPayment` cukup meng-*implements* `InitiablePayment, StatusPayment` dan menulis **2 method**.",
-          "BankPayment dan LoanPayment **tidak disentuh sama sekali**. Sistem menjadi lebih *decoupled* (tidak saling terikat) dan mudah diubah, persis tujuan prinsip ini menurut slide. (Contoh QRIS adalah tambahan, bukan dari slide.)"
-        ],
-        changed: [["+", "QrisPayment: 2 method"], ["+", "Output: Scan QRIS kantin Rp 18.000"]],
-        frames: steps[7]
       },
       {
         kind: "RANGKUMAN", short: "Rangkuman", title: "Rangkuman",
         text: ["Interface kecil yang spesifik membuat setiap class hanya bergantung pada method yang benar-benar ia pakai."],
         bullets: [
           "ISP: tidak ada kode yang dipaksa bergantung pada method yang tidak dipakai.",
-          "Gejala interface gemuk: method palsu berisi throw UnsupportedOperationException.",
+          "Gejala interface terlalu besar: method yang isinya throw UnsupportedOperationException.",
           "Pecah per kemampuan: InitiablePayment, StatusPayment, ListPayment, SettleablePayment, RepayablePayment.",
-          "Satu class boleh implements banyak interface.",
-          "Hasilnya: tanpa method palsu, kesalahan tertangkap compiler, jenis baru mudah ditambah."
+          "Satu class boleh implements banyak interface sekaligus.",
+          "Hasilnya sistem lebih decoupled dan mudah diubah."
         ],
         quiz: [
-          { q: "Tanda paling jelas sebuah interface melanggar ISP adalah…", options: ["Interface punya lebih dari satu method", "Class terpaksa mengisi method dengan throw UnsupportedOperationException", "Interface tidak punya konstanta", "Class implements dua interface"], answer: 1, why: "Method palsu berarti class dipaksa bergantung pada kemampuan yang tidak ia miliki." },
-          { q: "Setelah dipecah, LoanPayment meng-implements…", options: ["Payment", "InitiablePayment saja", "StatusPayment, ListPayment, SettleablePayment, RepayablePayment", "Kelima interface"], answer: 2, why: "Pinjaman tidak perlu initiatePayments()." },
-          { q: "Kampus menambah pembayaran QRIS. Class lama yang harus diubah ada berapa?", options: ["0", "1", "2", "Semua"], answer: 0, why: "QrisPayment cukup memilih interface yang relevan; class lain tidak terpengaruh." }
+          { q: "Tanda paling jelas sebuah interface melanggar ISP adalah…", options: ["Interface punya lebih dari satu method", "Class terpaksa mengisi method dengan throw UnsupportedOperationException", "Interface tidak punya konstanta", "Class implements dua interface"], answer: 1, why: "Method seperti itu berarti class dipaksa bergantung pada kemampuan yang tidak ia miliki." },
+          { q: "Setelah dipecah, LoanPayment meng-implements…", options: ["Payment", "InitiablePayment saja", "StatusPayment, ListPayment, SettleablePayment, RepayablePayment", "Kelima interface"], answer: 2, why: "Pinjaman tidak memerlukan initiatePayments()." },
+          { q: "Interface mana yang di-implements BankPayment setelah dipecah?", options: ["InitiablePayment, StatusPayment, ListPayment", "SettleablePayment, RepayablePayment", "Payment", "Kelima interface"], answer: 0, why: "Pembayaran bank hanya memakai initiatePayments(), status(), dan getPayments()." }
         ],
         changed: [],
-        frames: steps[8]
+        frames: steps[6]
       }
     ],
     next: "Pelajaran berikutnya: **Dependency Injection**, yaitu memberikan objek yang dibutuhkan dari luar, bukan membuatnya sendiri di dalam class."

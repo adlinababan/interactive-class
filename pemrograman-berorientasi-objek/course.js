@@ -45,9 +45,8 @@ window.COURSE = {
     {
       id: "12", title: "SOLID Principle II", lo: ["LO 3", "LO 4"],
       lessons: [
-        { slug: "interface-segregation", title: "Interface Segregation Principle", goal: "Interface pembayaran yang terlalu gemuk dipecah agar tidak ada class yang menulis method palsu.", sessions: "Sesi 12", ready: true },
-        { slug: "dependency-injection", title: "Dependency Injection", goal: "Aplikasi tidak lagi membuat EmailService sendiri: layanan disuntikkan dari luar, Email atau SMS tinggal ditukar.", sessions: "Sesi 12", ready: true },
-        { slug: "studi-kasus-solid", title: "Studi Kasus: Notifikasi Nilai", goal: "ISP dan DI bekerja bersama, plus menguji aplikasi dengan layanan palsu (mock) tanpa mengirim pesan sungguhan.", sessions: "Sesi 12", ready: true }
+        { slug: "interface-segregation", title: "Interface Segregation Principle", goal: "Interface Payment yang terlalu besar dipecah agar BankPayment dan LoanPayment hanya menulis method yang relevan.", sessions: "Sesi 12", ready: true },
+        { slug: "dependency-injection", title: "Dependency Injection", goal: "MyApplication tidak lagi membuat EmailService sendiri: MessageService, consumer, dan injector membuat Email atau SMS tinggal ditukar.", sessions: "Sesi 12", ready: true }
       ]
     }
   ]
