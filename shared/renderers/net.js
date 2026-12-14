@@ -93,7 +93,7 @@
       if (f.card && f.card.at === "right" && cam.length) {
         // geser bingkai agar diagram berada di kiri dan kartu tidak menutupinya
         const xs = cam.map((p) => p[0] - p[1]);
-        const span = Math.max(...xs) - Math.min(...xs), right = Math.max(...xs) + span * 1.05;
+        const span = Math.max(...xs) - Math.min(...xs), right = Math.max(...xs) + span * 1.05 + 1.6;   // + ruang untuk label node paling kanan
         cam.push([right / 2, -right / 2, 0]);
       }
       fitCamera(cam, instant);

@@ -1,5 +1,5 @@
 // Kerangka kursus: ISYS6973064 Algorithm and Programming (BINUS, Sistem Informasi)
-// Disusun dari Course Outline revisi 0 (berlaku 1 September 2025).
+// Disusun dari Course Outline revisi 0 (berlaku 1 September 2025); Modul 07 dilengkapi dari slide Session 13 "Object-Oriented Programming".
 // Pelajaran dengan `ready: true` sudah tersedia; sisanya tampil sebagai "segera hadir".
 window.COURSE = {
   slug: "algoritma-pemrograman",
@@ -75,9 +75,12 @@ window.COURSE = {
       lessons: [
         { slug: "class-objek", title: "Class & Objek", goal: "Satu cetakan, banyak objek: __init__, self, atribut, dan method.", sessions: "Teori 9 · Lab 9", ready: true },
         { slug: "atribut-objek", title: "Mengubah Atribut Objek", goal: "Nilai default, mengubah langsung vs lewat method, dan menaikkan nilai.", sessions: "Teori 9 · Lab 9", ready: true },
+        { slug: "konstruktor-destruktor", title: "Objek, Konstruktor & Destruktor", goal: "Objek Bernard dari slide: dibuat __new__, diisi __init__, dihapus __del__.", sessions: "Teori 13", ready: true },
+        { slug: "enkapsulasi", title: "Enkapsulasi", goal: "Berat Bernard tidak boleh -70: private variable, method sebagai black box, dan modifier.", sessions: "Teori 13", ready: true },
         { slug: "inheritance", title: "Inheritance", goal: "Class anak mewarisi class induk: super(), override, dan objek sebagai atribut.", sessions: "Teori 9 · Lab 9", ready: true },
-        { slug: "enkapsulasi", title: "Enkapsulasi", goal: "Melindungi data objek lewat method.", sessions: "Teori 13 · Lab 9" },
-        { slug: "polymorphism", title: "Polymorphism", goal: "Satu nama method, perilaku berbeda di tiap class.", sessions: "Teori 13" }
+        { slug: "jenis-inheritance", title: "Jenis-Jenis Inheritance", goal: "GeometricObject, Circle, Rectangle: single, hierarchical, multilevel, multiple.", sessions: "Teori 13", ready: true },
+        { slug: "polymorphism", title: "Polymorphism", goal: "Satu shape.get_area(), banyak rumus: loop tanpa if per jenis bangun.", sessions: "Teori 13", ready: true },
+        { slug: "etika-perangkat-lunak", title: "Etika Pengembangan Perangkat Lunak", goal: "Delapan area: privasi, aksesibilitas, desain adiktif, bias, keamanan, lingkungan, transparansi, interoperabilitas.", sessions: "Teori 13", ready: true }
       ]
     },
     {

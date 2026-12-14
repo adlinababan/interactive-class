@@ -2,7 +2,7 @@
  *
  * Tata letak memakai koordinat (u, v): u = ke kanan di layar, v = ke bawah (ke depan).
  * Frame (keadaan panggung):
- *   classes: [{ id, title, u, v, theme, parent, kind, impl, implLabel, members: [{ id, label, kind: "attr"|"method" }] }]   kind "block" = kotak tanpa awalan "class" (folder, blok try, fungsi)
+ *   classes: [{ id, title, u, v, theme, parent, parent2, kind, impl, implLabel, members: [{ id, label, kind: "attr"|"method" }] }]   kind "block" = kotak tanpa awalan "class" (folder, blok try, fungsi)
  *   objects: [{ id, title, u, v, theme, attrs: [[nama, nilai], ...] }]
  *   vars:    [{ id, u, v, to }]            tag variabel di lantai + panah ke objek
  *   loose:   [{ id, text, u, v, z }]       variabel lepas (tanpa class)
@@ -89,6 +89,8 @@
       (f.vars || []).forEach((v) => renderVar(v, marks, instant, seen, camPts));
       const java = st.lesson.lang === "java";
       (f.classes || []).forEach((c) => c.parent && renderLink({ id: "inh:" + c.id, from: "c:" + c.id + ".base", to: "c:" + c.parent + ".base", label: c.extLabel === false ? null : java ? "extends" : "mewarisi", inherit: true }, instant, seen));
+      // multiple inheritance (Python): induk kedua digambar dengan panah pewarisan yang sama
+      (f.classes || []).forEach((c) => c.parent2 && renderLink({ id: "inh2:" + c.id, from: "c:" + c.id + ".base", to: "c:" + c.parent2 + ".base", label: c.extLabel === false ? null : "mewarisi", inherit: true, lift: 1 }, instant, seen));
       (f.classes || []).forEach((c) => (c.impl || []).forEach((t, i) => renderLink({ id: "imp:" + c.id + ":" + t, from: "c:" + c.id + ".base", to: "c:" + t + ".base", label: c.implLabel === false ? null : "implements", inherit: true, impl: true, lift: i }, instant, seen)));
       (f.links || []).forEach((l, i) => renderLink({ id: "lk:" + (l.id || i), ...l }, instant, seen));
 
